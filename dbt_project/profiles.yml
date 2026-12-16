@@ -1,0 +1,12 @@
+vietlend_postgres:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('PGHOST', 'localhost') }}"
+      port: 5432
+      user: "{{ env_var('PGUSER', 'vietlend_admin') }}"
+      password: "{{ env_var('PGPASSWORD', 'vietlend_dev_pass') }}"
+      dbname: "{{ env_var('PGDATABASE', 'vietlend_dwh') }}"
+      schema: dwh_gold
+      threads: 4

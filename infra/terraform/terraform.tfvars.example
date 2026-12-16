@@ -1,0 +1,11 @@
+# Copy this file to terraform.tfvars and adjust before running `terraform apply`
+project_name            = "vietlend-dwh"
+environment             = "dev"
+aws_region              = "ap-southeast-1"
+enable_rds              = true
+rds_instance_class      = "db.t4g.micro"
+ecs_task_cpu            = 512
+ecs_task_memory         = 1024
+etl_schedule_expression = "cron(0 19 * * ? *)"
+image_tag               = "latest"
+alert_email             = ""

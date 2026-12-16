@@ -1,0 +1,15 @@
+.git
+.gitignore
+__pycache__/
+*.pyc
+.venv/
+venv/
+data/raw/*
+data/warehouse/*
+logs/*
+reports/*
+infra/terraform/.terraform/
+infra/terraform/*.tfstate*
+dbt_project/target/
+dbt_project/logs/
+.DS_Store

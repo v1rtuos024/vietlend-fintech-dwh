@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VietLend — Collateralized Lending Data Warehouse &amp; SQL Analytics</title>
+<style>
+  :root {
+    --bg: #0b1220; --card: #111c31; --border: #1e2d4a;
+    --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
+    --green: #22c55e; --amber: #f59e0b; --red: #ef4444; --purple: #a855f7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); padding: 24px; line-height: 1.45;
+  }
+  .container { max-width: 1320px; margin: 0 auto; }
+  header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px;
+    flex-wrap: wrap; gap: 12px;
+  }
+  h1 { margin: 0; font-size: 1.65rem; color: #f8fafc; }
+  .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+  .pill {
+    background: rgba(34, 197, 94, 0.14); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.35);
+    padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+  }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px; margin-bottom: 22px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 18px;
+  }
+  .kpi-label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-val { font-size: 1.55rem; font-weight: 700; margin-top: 6px; color: #f8fafc; }
+  .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 18px; margin-bottom: 20px; }
+  h2 { font-size: 1.05rem; margin: 0 0 12px 0; color: #f1f5f9; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  code { background: rgba(148,163,184,0.12); padding: 2px 6px; border-radius: 4px; font-size: 0.8rem; }
+  .badge { padding: 2px 8px; border-radius: 6px; font-size: 0.74rem; font-weight: 600; }
+  .badge-green { background: rgba(34,197,94,0.18); color: #4ade80; }
+  .badge-purple { background: rgba(168,85,247,0.2); color: #d8b4fe; }
+  .badge-red { background: rgba(239,68,68,0.2); color: #fca5a5; }
+  .badge-amber { background: rgba(245,158,11,0.2); color: #fcd34d; }
+  footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 28px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>VietLend Collateralized Lending Data Warehouse &amp; SQL Lab</h1>
+      <div class="subtitle">Collateralized Lending Medallion Data Warehouse &amp; SQL Optimization Platform &bull; Snapshot: 2026-10</div>
+    </div>
+    <div class="pill">DQ Audit: 12/12 PASS &bull; Avg SQL Speedup: 18.32x</div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="card">
+      <div class="kpi-label">Total Disbursed (12M)</div>
+      <div class="kpi-val">341.9B VND</div>
+      <div class="kpi-sub">5,000 loans &bull; Avg 68.4M VND</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Active AUM (2026-10)</div>
+      <div class="kpi-val">222.1B VND</div>
+      <div class="kpi-sub">4,031 active contracts &bull; LTV 62.0%</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Gross Revenue</div>
+      <div class="kpi-val">55.9B VND</div>
+      <div class="kpi-sub">Insurance attach: 51.8%</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Credit Risk (PAR30 / NPL)</div>
+      <div class="kpi-val" style="color:var(--amber);">14.25% / 11.16%</div>
+      <div class="kpi-sub">High/Critical AI Risk Loans: 729</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Fraud &amp; Policy Alerts</div>
+      <div class="kpi-val" style="color:var(--red);">100</div>
+      <div class="kpi-sub">Stacking, Threshold Split, LTV Outliers</div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>Monthly Origination Volume (Billion VND)</h2>
+      <svg viewBox="0 0 600 220" width="100%" height="220" role="img">
+<line x1="40" y1="178" x2="584" y2="178" stroke="#334155" stroke-width="1"/>
+<rect x="48" y="85" width="29" height="93" rx="4" fill="#38bdf8"/>
+<text x="62.5" y="80" text-anchor="middle" fill="#cbd5e1" font-size="10">20.4B</text>
+<text x="62.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">25-11</text>
+<rect x="93" y="58" width="29" height="120" rx="4" fill="#38bdf8"/>
+<text x="107.5" y="53" text-anchor="middle" fill="#cbd5e1" font-size="10">26.3B</text>
+<text x="107.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">25-12</text>
+<rect x="138" y="44" width="29" height="134" rx="4" fill="#38bdf8"/>
+<text x="152.5" y="39" text-anchor="middle" fill="#cbd5e1" font-size="10">29.1B</text>
+<text x="152.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">26-01</text>
+<rect x="184" y="55" width="29" height="123" rx="4" fill="#38bdf8"/>
+<text x="198.5" y="50" text-anchor="middle" fill="#cbd5e1" font-size="10">26.8B</text>
+<text x="198.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">26-02</text>
+<rect x="229" y="40" width="29" height="138" rx="4" fill="#38bdf8"/>
+<text x="243.5" y="35" text-anchor="middle" fill="#cbd5e1" font-size="10">30.2B</text>
+<text x="243.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">26-03</text>
+<rect x="274" y="20" width="29" height="158" rx="4" fill="#38bdf8"/>
+<text x="288.5" y="15" text-anchor="middle" fill="#cbd5e1" font-size="10">34.3B</text>
+<text x="288.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">26-04</text>
+<rect x="320" y="56" width="29" height="122" rx="4" fill="#38bdf8"/>
+<text x="334.5" y="51" text-anchor="middle" fill="#cbd5e1" font-size="10">26.7B</text>
+<text x="334.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">26-05</text>
+<rect x="365" y="34" width="29" height="144" rx="4" fill="#38bdf8"/>
+<text x="379.5" y="29" text-anchor="middle" fill="#cbd5e1" font-size="10">31.5B</text>
+<text x="379.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">26-06</text>
+<rect x="410" y="44" width="29" height="134" rx="4" fill="#38bdf8"/>
+<text x="424.5" y="39" text-anchor="middle" fill="#cbd5e1" font-size="10">29.2B</text>
+<text x="424.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">26-07</text>
+<rect x="456" y="47" width="29" height="131" rx="4" fill="#38bdf8"/>
+<text x="470.5" y="42" text-anchor="middle" fill="#cbd5e1" font-size="10">28.5B</text>
+<text x="470.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">26-08</text>
+<rect x="501" y="49" width="29" height="129" rx="4" fill="#38bdf8"/>
+<text x="515.5" y="44" text-anchor="middle" fill="#cbd5e1" font-size="10">28.1B</text>
+<text x="515.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">26-09</text>
+<rect x="546" y="37" width="29" height="141" rx="4" fill="#38bdf8"/>
+<text x="560.5" y="32" text-anchor="middle" fill="#cbd5e1" font-size="10">30.8B</text>
+<text x="560.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">26-10</text>
+</svg>
+    </div>
+    <div class="card">
+      <h2>Active AUM by DPD Delinquency Bucket (Billion VND)</h2>
+      <svg viewBox="0 0 520 220" width="100%" height="220" role="img">
+<line x1="40" y1="178" x2="504" y2="178" stroke="#334155" stroke-width="1"/>
+<rect x="56" y="20" width="59" height="158" rx="4" fill="#22c55e"/>
+<text x="85.5" y="15" text-anchor="middle" fill="#cbd5e1" font-size="10">182.5B</text>
+<text x="85.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">B0 CURRENT</text>
+<rect x="149" y="172" width="59" height="6" rx="4" fill="#eab308"/>
+<text x="178.5" y="167" text-anchor="middle" fill="#cbd5e1" font-size="10">7.9B</text>
+<text x="178.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">B1 1 30</text>
+<rect x="242" y="175" width="59" height="3" rx="4" fill="#f97316"/>
+<text x="271.5" y="170" text-anchor="middle" fill="#cbd5e1" font-size="10">3.9B</text>
+<text x="271.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">B2 31 60</text>
+<rect x="335" y="176" width="59" height="2" rx="4" fill="#ef4444"/>
+<text x="364.5" y="171" text-anchor="middle" fill="#cbd5e1" font-size="10">2.9B</text>
+<text x="364.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">B3 61 90</text>
+<rect x="428" y="157" width="59" height="21" rx="4" fill="#b91c1c"/>
+<text x="457.5" y="152" text-anchor="middle" fill="#cbd5e1" font-size="10">24.8B</text>
+<text x="457.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">B4 NPL 90P</text>
+</svg>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2>SQL Performance Tuning Speedup (6 Production Patterns)</h2>
+      <svg viewBox="0 0 520 220" width="100%" height="220" role="img">
+<line x1="40" y1="178" x2="504" y2="178" stroke="#334155" stroke-width="1"/>
+<rect x="54" y="144" width="49" height="34" rx="4" fill="#a855f7"/>
+<text x="78.5" y="139" text-anchor="middle" fill="#cbd5e1" font-size="10">13.9x</text>
+<text x="78.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">C01</text>
+<rect x="131" y="155" width="49" height="23" rx="4" fill="#a855f7"/>
+<text x="155.5" y="150" text-anchor="middle" fill="#cbd5e1" font-size="10">9.5x</text>
+<text x="155.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">C02</text>
+<rect x="208" y="151" width="49" height="27" rx="4" fill="#a855f7"/>
+<text x="232.5" y="146" text-anchor="middle" fill="#cbd5e1" font-size="10">11.1x</text>
+<text x="232.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">C03</text>
+<rect x="286" y="20" width="49" height="158" rx="4" fill="#a855f7"/>
+<text x="310.5" y="15" text-anchor="middle" fill="#cbd5e1" font-size="10">64.4x</text>
+<text x="310.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">C04</text>
+<rect x="363" y="156" width="49" height="22" rx="4" fill="#a855f7"/>
+<text x="387.5" y="151" text-anchor="middle" fill="#cbd5e1" font-size="10">9.2x</text>
+<text x="387.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">C05</text>
+<rect x="440" y="174" width="49" height="4" rx="4" fill="#a855f7"/>
+<text x="464.5" y="169" text-anchor="middle" fill="#cbd5e1" font-size="10">1.8x</text>
+<text x="464.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">C06</text>
+</svg>
+    </div>
+    <div class="card">
+      <h2>DPD Bucket Roll-Rate Transition Matrix (%)</h2>
+      <table>
+        <thead>
+          <tr><th>From Bucket</th><th class="num">Obs</th><th class="num">To B0</th><th class="num">To B1</th><th class="num">To B2</th><th class="num">To B3</th><th class="num">To NPL</th></tr>
+        </thead>
+        <tbody><tr><td><code>B0_CURRENT</code></td><td class='num'>20,511</td><td class='num'>95.5%</td><td class='num'>4.5%</td><td class='num'>0.1%</td><td class='num'>0.0%</td><td class='num'>0.0%</td></tr>
+<tr><td><code>B1_1_30</code></td><td class='num'>1,026</td><td class='num'>22.9%</td><td class='num'>24.9%</td><td class='num'>51.8%</td><td class='num'>0.5%</td><td class='num'>0.0%</td></tr>
+<tr><td><code>B2_31_60</code></td><td class='num'>475</td><td class='num'>1.1%</td><td class='num'>0.0%</td><td class='num'>0.0%</td><td class='num'>97.3%</td><td class='num'>1.7%</td></tr>
+<tr><td><code>B3_61_90</code></td><td class='num'>404</td><td class='num'>1.2%</td><td class='num'>0.0%</td><td class='num'>0.0%</td><td class='num'>0.2%</td><td class='num'>98.5%</td></tr>
+<tr><td><code>B4_NPL_90P</code></td><td class='num'>1,078</td><td class='num'>1.4%</td><td class='num'>0.0%</td><td class='num'>0.0%</td><td class='num'>0.0%</td><td class='num'>98.6%</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom:20px;">
+    <h2>SQL Tuning Lab — Measured Latency &amp; Output Equivalence</h2>
+    <table>
+      <thead>
+        <tr><th>Case</th><th>Optimization Pattern</th><th class="num">Slow</th><th class="num">Fast</th><th class="num">Speedup</th><th>Equivalence</th></tr>
+      </thead>
+      <tbody><tr><td><code>CASE_01</code></td><td>Non-SARGable Function Predicate vs. Indexed Date Range</td><td class='num'>12.819 ms</td><td class='num'>0.922 ms</td><td class='num'><span class='badge badge-purple'>13.90x</span></td><td><span class='badge badge-green'>MATCH</span></td></tr>
+<tr><td><code>CASE_02</code></td><td>Correlated Subquery (O(N^2)) vs. Single-Pass CTE + Window Function</td><td class='num'>17.794 ms</td><td class='num'>1.876 ms</td><td class='num'><span class='badge badge-purple'>9.49x</span></td><td><span class='badge badge-green'>MATCH</span></td></tr>
+<tr><td><code>CASE_03</code></td><td>Full Table Scan vs. Composite Covering Index (Index-Only Scan)</td><td class='num'>1.533 ms</td><td class='num'>0.138 ms</td><td class='num'><span class='badge badge-purple'>11.11x</span></td><td><span class='badge badge-green'>MATCH</span></td></tr>
+<tr><td><code>CASE_04</code></td><td>Cross-Table OR Filter vs. Disjoint UNION ALL Index Seeks</td><td class='num'>1.740 ms</td><td class='num'>0.027 ms</td><td class='num'><span class='badge badge-purple'>64.44x</span></td><td><span class='badge badge-green'>MATCH</span></td></tr>
+<tr><td><code>CASE_05</code></td><td>Deep OFFSET Pagination (OFFSET 15,848) vs. Row-Value Keyset Seek</td><td class='num'>0.552 ms</td><td class='num'>0.060 ms</td><td class='num'><span class='badge badge-purple'>9.20x</span></td><td><span class='badge badge-green'>MATCH</span></td></tr>
+<tr><td><code>CASE_06</code></td><td>Exploding 1:N JOIN + DISTINCT vs. Indexed EXISTS Semi-Join</td><td class='num'>5.316 ms</td><td class='num'>3.018 ms</td><td class='num'><span class='badge badge-purple'>1.76x</span></td><td><span class='badge badge-green'>MATCH</span></td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="card" style="margin-bottom:20px;">
+    <h2>Top 10 Branches by Active AUM (Kimball Gold Mart)</h2>
+    <table>
+      <thead>
+        <tr><th>Code</th><th>Branch Name</th><th>Region</th><th class="num">Loans</th><th class="num">Active AUM</th><th class="num">PAR30</th><th class="num">NPL</th><th class="num">Ins %</th></tr>
+      </thead>
+      <tbody><tr><td><code>MN05</code></td><td>PGD Long An - Tân An</td><td>Miền Nam</td><td class='num'>251</td><td class='num'>14.14B</td><td class='num'>17.94%</td><td class='num'>13.29%</td><td class='num'>54.2%</td></tr>
+<tr><td><code>MB03</code></td><td>PGD Quảng Ninh - Hạ Long</td><td>Miền Bắc</td><td class='num'>227</td><td class='num'>12.01B</td><td class='num'>8.34%</td><td class='num'>6.86%</td><td class='num'>51.1%</td></tr>
+<tr><td><code>MB04</code></td><td>PGD Thái Nguyên - Hoàng Văn Thụ</td><td>Miền Bắc</td><td class='num'>234</td><td class='num'>11.78B</td><td class='num'>30.84%</td><td class='num'>24.10%</td><td class='num'>51.7%</td></tr>
+<tr><td><code>MB02</code></td><td>PGD Bắc Ninh - Trần Hưng Đạo</td><td>Miền Bắc</td><td class='num'>220</td><td class='num'>11.56B</td><td class='num'>12.21%</td><td class='num'>10.07%</td><td class='num'>51.8%</td></tr>
+<tr><td><code>MT06</code></td><td>PGD Đắk Lắk - Buôn Ma Thuột</td><td>Miền Trung</td><td class='num'>253</td><td class='num'>11.36B</td><td class='num'>10.45%</td><td class='num'>9.77%</td><td class='num'>51.0%</td></tr>
+<tr><td><code>MN07</code></td><td>PGD Bà Rịa - Vũng Tàu</td><td>Miền Nam</td><td class='num'>248</td><td class='num'>11.03B</td><td class='num'>21.78%</td><td class='num'>18.13%</td><td class='num'>50.4%</td></tr>
+<tr><td><code>MN04</code></td><td>PGD Cần Thơ - Ninh Kiều</td><td>Miền Nam</td><td class='num'>245</td><td class='num'>10.75B</td><td class='num'>10.28%</td><td class='num'>9.85%</td><td class='num'>52.6%</td></tr>
+<tr><td><code>MB01</code></td><td>PGD Hải Phòng - Lạch Tray</td><td>Miền Bắc</td><td class='num'>241</td><td class='num'>10.53B</td><td class='num'>10.56%</td><td class='num'>9.02%</td><td class='num'>49.8%</td></tr>
+<tr><td><code>MT03</code></td><td>PGD Nghệ An - TP Vinh</td><td>Miền Trung</td><td class='num'>237</td><td class='num'>10.34B</td><td class='num'>18.09%</td><td class='num'>16.44%</td><td class='num'>52.7%</td></tr>
+<tr><td><code>MT05</code></td><td>PGD Khánh Hòa - Nha Trang</td><td>Miền Trung</td><td class='num'>214</td><td class='num'>9.89B</td><td class='num'>11.29%</td><td class='num'>7.65%</td><td class='num'>50.9%</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Automated Anti-Fraud &amp; Policy Anomaly Alerts (Sample)</h2>
+    <table>
+      <thead>
+        <tr><th>Severity</th><th>Alert Type</th><th>Loan ID</th><th>Branch</th><th>Detail</th></tr>
+      </thead>
+      <tbody><tr><td><span class='badge badge-red'>HIGH</span></td><td><code>CROSS_BRANCH_STACKING</code></td><td><code>LN26004726</code></td><td>MN07</td><td>Borrowed at MN06 (LN26002314) and MN07 within 1 day(s)</td></tr>
+<tr><td><span class='badge badge-red'>HIGH</span></td><td><code>CROSS_BRANCH_STACKING</code></td><td><code>LN26004954</code></td><td>MB06</td><td>Borrowed at HCM05 (LN26004773) and MB06 within 0 day(s)</td></tr>
+<tr><td><span class='badge badge-red'>HIGH</span></td><td><code>CROSS_BRANCH_STACKING</code></td><td><code>LN26004538</code></td><td>MN06</td><td>Borrowed at HCM08 (LN26002207) and MN06 within 2 day(s)</td></tr>
+<tr><td><span class='badge badge-red'>HIGH</span></td><td><code>CROSS_BRANCH_STACKING</code></td><td><code>LN26001279</code></td><td>MB04</td><td>Borrowed at MN05 (LN26004568) and MB04 within 2 day(s)</td></tr>
+<tr><td><span class='badge badge-red'>HIGH</span></td><td><code>CROSS_BRANCH_STACKING</code></td><td><code>LN26000030</code></td><td>MB06</td><td>Borrowed at HCM07 (LN26000029) and MB06 within 1 day(s)</td></tr>
+<tr><td><span class='badge badge-red'>HIGH</span></td><td><code>CROSS_BRANCH_STACKING</code></td><td><code>LN26003827</code></td><td>MB06</td><td>Borrowed at HCM02 (LN26001708) and MB06 within 1 day(s)</td></tr>
+<tr><td><span class='badge badge-red'>HIGH</span></td><td><code>CROSS_BRANCH_STACKING</code></td><td><code>LN26000028</code></td><td>MB05</td><td>Borrowed at HCM06 (LN26000027) and MB05 within 1 day(s)</td></tr>
+<tr><td><span class='badge badge-red'>HIGH</span></td><td><code>CROSS_BRANCH_STACKING</code></td><td><code>LN26000026</code></td><td>MB04</td><td>Borrowed at HCM05 (LN26000025) and MB04 within 1 day(s)</td></tr></tbody>
+    </table>
+  </section>
+
+  <footer>
+    VietLend Medallion Data Warehouse &bull; Bronze &rarr; Silver (SCD Type 2 + Quarantine) &rarr; Gold (Kimball Star Schema) &bull; Generated 2026-12-20T16:36:33Z
+  </footer>
+</div>
+</body>
+</html>

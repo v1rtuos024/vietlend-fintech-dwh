@@ -1,0 +1,183 @@
+{
+  "generated_at": "2026-12-20T16:36:32Z",
+  "overall_status": "PASS",
+  "passed_checks": 12,
+  "total_checks": 12,
+  "pass_rate_pct": 100.0,
+  "checks": [
+    {
+      "check_name": "gold_loan_volume_threshold",
+      "category": "COMPLETENESS",
+      "status": "PASS",
+      "observed": 5000,
+      "expected": ">= 4500",
+      "detail": "Ensures Gold fact_loan_disbursements meets minimum expected contract volume."
+    },
+    {
+      "check_name": "reconcile_disbursed_principal_silver_vs_gold",
+      "category": "FINANCIAL_RECONCILIATION",
+      "status": "PASS",
+      "observed": {
+        "silver_vnd": 341929700000,
+        "gold_vnd": 341929700000,
+        "diff_vnd": 0
+      },
+      "expected": "diff == 0 VND",
+      "detail": "Zero-drift reconciliation between Silver contracts and Gold disbursement fact."
+    },
+    {
+      "check_name": "reconcile_total_repayments_silver_vs_gold",
+      "category": "FINANCIAL_RECONCILIATION",
+      "status": "PASS",
+      "observed": {
+        "silver_vnd": 168595096130,
+        "gold_vnd": 168595096130,
+        "diff_vnd": 0
+      },
+      "expected": "diff == 0 VND",
+      "detail": "Zero-drift reconciliation between Silver and Gold repayment facts."
+    },
+    {
+      "check_name": "quarantine_rate_within_sla_and_active",
+      "category": "INGESTION_HYGIENE",
+      "status": "PASS",
+      "observed": {
+        "quarantined_rows": 11,
+        "quarantine_rate": 0.000349
+      },
+      "expected": "0 < rate <= 0.03",
+      "detail": "Verifies corrupt records were isolated in dq_quarantine without breaching SLA."
+    },
+    {
+      "check_name": "gold_ltv_policy_bounds",
+      "category": "BUSINESS_RULE",
+      "status": "PASS",
+      "observed": 0,
+      "expected": 0,
+      "detail": "All Gold loans must satisfy 0 < LTV <= 90%."
+    },
+    {
+      "check_name": "snapshot_non_negative_balances_and_dpd",
+      "category": "VALIDITY",
+      "status": "PASS",
+      "observed": 0,
+      "expected": 0,
+      "detail": "Outstanding principal and DPD must never be negative."
+    },
+    {
+      "check_name": "scd2_customer_single_active_and_history_preserved",
+      "category": "SCD2_INTEGRITY",
+      "status": "PASS",
+      "observed": {
+        "multi_active_keys": 0,
+        "historical_versions": 247
+      },
+      "expected": "multi_active == 0 and historical_versions > 0",
+      "detail": "Each customer has exactly 1 active SCD2 row and delta changes created historical versions."
+    },
+    {
+      "check_name": "scd2_branch_single_active_and_history_preserved",
+      "category": "SCD2_INTEGRITY",
+      "status": "PASS",
+      "observed": {
+        "multi_active_keys": 0,
+        "historical_versions": 6
+      },
+      "expected": "multi_active == 0 and historical_versions > 0",
+      "detail": "Each branch has exactly 1 active SCD2 row and manager transfers created historical versions."
+    },
+    {
+      "check_name": "gold_star_schema_referential_integrity",
+      "category": "REFERENTIAL_INTEGRITY",
+      "status": "PASS",
+      "observed": 0,
+      "expected": 0,
+      "detail": "Every fact_loan_disbursements record resolves cleanly to all Star Schema dimensions."
+    },
+    {
+      "check_name": "silver_phone_e164_standardization",
+      "category": "STANDARDIZATION",
+      "status": "PASS",
+      "observed": 0,
+      "expected": 0,
+      "detail": "All customer phone numbers standardized to Vietnamese E.164 (+84...) format."
+    },
+    {
+      "check_name": "gold_pii_national_id_masked",
+      "category": "SECURITY_GOVERNANCE",
+      "status": "PASS",
+      "observed": 0,
+      "expected": 0,
+      "detail": "National IDs (CCCD) must be masked before entering Gold analytics dimensions."
+    },
+    {
+      "check_name": "latest_snapshot_full_portfolio_coverage",
+      "category": "COMPLETENESS",
+      "status": "PASS",
+      "observed": {
+        "latest_month": "2026-10",
+        "snapshot_loans": 5000,
+        "total_loans": 5000
+      },
+      "expected": "snapshot_loans == 5000",
+      "detail": "Latest month-end portfolio snapshot covers 100% of originated loans."
+    }
+  ],
+  "quarantine_breakdown": [
+    {
+      "source_table": "bronze_customers",
+      "rule_violated": "INVALID_CREDIT_TIER",
+      "row_count": 1
+    },
+    {
+      "source_table": "bronze_customers",
+      "rule_violated": "NEGATIVE_INCOME",
+      "row_count": 1
+    },
+    {
+      "source_table": "bronze_loan_contracts",
+      "rule_violated": "INVALID_DISBURSEMENT_OR_MATURITY_DATE",
+      "row_count": 1
+    },
+    {
+      "source_table": "bronze_loan_contracts",
+      "rule_violated": "LTV_EXCEEDS_POLICY_LIMIT",
+      "row_count": 1
+    },
+    {
+      "source_table": "bronze_loan_contracts",
+      "rule_violated": "MISSING_LOAN_OR_CUSTOMER_ID",
+      "row_count": 1
+    },
+    {
+      "source_table": "bronze_loan_contracts",
+      "rule_violated": "NON_POSITIVE_APPRAISED_VALUE",
+      "row_count": 1
+    },
+    {
+      "source_table": "bronze_loan_contracts",
+      "rule_violated": "NON_POSITIVE_PRINCIPAL",
+      "row_count": 1
+    },
+    {
+      "source_table": "bronze_loan_contracts",
+      "rule_violated": "UNKNOWN_BRANCH_FK",
+      "row_count": 1
+    },
+    {
+      "source_table": "bronze_repayments",
+      "rule_violated": "INVALID_DUE_DATE",
+      "row_count": 1
+    },
+    {
+      "source_table": "bronze_repayments",
+      "rule_violated": "NEGATIVE_PAYMENT_AMOUNT",
+      "row_count": 1
+    },
+    {
+      "source_table": "bronze_repayments",
+      "rule_violated": "ORPHAN_LOAN_FK",
+      "row_count": 1
+    }
+  ]
+}

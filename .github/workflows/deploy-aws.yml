@@ -1,0 +1,131 @@
+name: CI/CD — Test, Build & Deploy VietLend DWH to AWS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        required: true
+        default: "dev"
+        type: choice
+        options: [dev, staging, prod]
+      enable_rds:
+        description: "Provision RDS PostgreSQL 16 (false = serverless S3+ECS+CloudFront only)"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  id-token: write   # Required for AWS OIDC federation (no long-lived access keys)
+  contents: read
+
+env:
+  AWS_REGION: ap-southeast-1
+  TF_WORKING_DIR: infra/terraform
+
+jobs:
+  test-and-validate:
+    name: Pipeline, DQ & SQL Equivalence Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run full end-to-end local pipeline & DQ gate
+        run: python3 run.py all
+
+      - name: Run unit, idempotency, analytics & SQL tuning test suite
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Run Linux healthcheck
+        run: bash scripts/healthcheck.sh
+
+      - name: Validate Terraform formatting & syntax
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.5"
+
+      - name: Terraform fmt & validate
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+  deploy-aws:
+    name: Deploy to AWS (ECR + Terraform + ECS Fargate + CloudFront)
+    needs: test-and-validate
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || 'dev' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_GITHUB_OIDC_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.5"
+
+      - name: Bootstrap ECR Repository via Terraform
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: |
+          terraform init
+          terraform apply -auto-approve \
+            -target=aws_ecr_repository.etl \
+            -var="environment=${{ inputs.environment || 'dev' }}" \
+            -var="enable_rds=${{ inputs.enable_rds || false }}"
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build & Push ETL Docker image to ECR
+        env:
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          ECR_REPO=$(cd ${{ env.TF_WORKING_DIR }} && terraform output -raw ecr_repository_url)
+          docker build -t "${ECR_REPO}:${IMAGE_TAG}" -t "${ECR_REPO}:latest" .
+          docker push "${ECR_REPO}:${IMAGE_TAG}"
+          docker push "${ECR_REPO}:latest"
+
+      - name: Apply full AWS Infrastructure Stack
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: |
+          terraform apply -auto-approve \
+            -var="environment=${{ inputs.environment || 'dev' }}" \
+            -var="enable_rds=${{ inputs.enable_rds || false }}" \
+            -var="image_tag=${{ github.sha }}"
+
+      - name: Trigger Immediate One-Shot ECS Fargate ETL Run
+        run: |
+          cd ${{ env.TF_WORKING_DIR }}
+          CLUSTER=$(terraform output -raw ecs_cluster_name)
+          TASK_DEF=$(terraform output -raw ecs_task_definition_arn)
+          DASH_URL=$(terraform output -raw dashboard_https_url)
+          VPC_ID=$(aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query 'Vpcs[0].VpcId' --output text)
+          SUBNETS=$(aws ec2 describe-subnets --filters Name=vpc-id,Values=${VPC_ID} --query 'Subnets[*].SubnetId' --output text | tr '\t' ',')
+          SG_ID=$(aws ec2 describe-security-groups --filters Name=vpc-id,Values=${VPC_ID} Name=group-name,Values="vietlend-dwh-${{ inputs.environment || 'dev' }}-ecs-sg" --query 'SecurityGroups[0].GroupId' --output text)
+
+          aws ecs run-task \
+            --cluster "${CLUSTER}" \
+            --launch-type FARGATE \
+            --task-definition "${TASK_DEF}" \
+            --network-configuration "awsvpcConfiguration={subnets=[${SUBNETS}],securityGroups=[${SG_ID}],assignPublicIp=ENABLED}"
+
+          echo "### Deployment Complete" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Dashboard HTTPS URL:** ${DASH_URL}" >> "$GITHUB_STEP_SUMMARY"

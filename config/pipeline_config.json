@@ -1,0 +1,37 @@
+{
+  "project_name": "VietLend Collateralized Lending Data Platform",
+  "seed": 42,
+  "snapshot_as_of_date": "2026-10-31",
+  "generation": {
+    "num_branches": 36,
+    "num_customers": 3000,
+    "num_loans": 5000,
+    "start_date": "2025-11-01",
+    "end_date": "2026-10-31",
+    "delta_cutoff_date": "2026-10-16",
+    "duplicate_rate": 0.02,
+    "corrupt_rate": 0.008
+  },
+  "business_rules": {
+    "max_allowed_ltv": 0.90,
+    "branch_manager_approval_limit_vnd": 50000000,
+    "dpd_buckets": [
+      {"code": "B0_CURRENT", "label": "Current (0 DPD)", "min_dpd": 0, "max_dpd": 0},
+      {"code": "B1_1_30", "label": "DPD 1-30", "min_dpd": 1, "max_dpd": 30},
+      {"code": "B2_31_60", "label": "DPD 31-60", "min_dpd": 31, "max_dpd": 60},
+      {"code": "B3_61_90", "label": "DPD 61-90", "min_dpd": 61, "max_dpd": 90},
+      {"code": "B4_NPL_90P", "label": "NPL (90+ DPD)", "min_dpd": 91, "max_dpd": 99999}
+    ]
+  },
+  "data_quality": {
+    "max_quarantine_rate": 0.03,
+    "max_reconciliation_diff_vnd": 1.0,
+    "min_expected_loans": 4500
+  },
+  "paths": {
+    "raw_dir": "data/raw",
+    "db_path": "data/warehouse/vietlend_dwh.db",
+    "reports_dir": "reports",
+    "logs_dir": "logs"
+  }
+}

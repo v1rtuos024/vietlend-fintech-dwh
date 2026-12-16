@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vietlend-fintech-dwh"
+version = "1.0.0"
+description = "End-to-End Collateralized Lending Data Warehouse, Medallion ETL Pipeline & SQL Performance Optimization Platform"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+full = [
+    "pandas>=2.2.0",
+    "psycopg2-binary>=2.9.9",
+    "dbt-postgres>=1.8.0",
+    "apache-airflow>=2.9.0",
+    "pytest>=8.0.0",
+]

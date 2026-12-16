@@ -1,0 +1,9 @@
+# Core pipeline runs with Python 3.10+ standard library only (zero external dependencies)
+# for lightweight local execution via `python3 run.py all`.
+#
+# Optional production-stack packages (PostgreSQL, dbt, Airflow, Pandas):
+# psycopg2-binary>=2.9.9
+# pandas>=2.2.0
+# dbt-postgres>=1.8.0
+# apache-airflow>=2.9.0
+# pytest>=8.0.0

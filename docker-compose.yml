@@ -1,0 +1,56 @@
+version: "3.9"
+
+services:
+  postgres-dwh:
+    image: postgres:16-alpine
+    container_name: vietlend-postgres-dwh
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-vietlend_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vietlend_dev_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-vietlend_dwh}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_dwh_data:/var/lib/postgresql/data
+      - ./sql/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vietlend_admin -d vietlend_dwh"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:8
+    container_name: vietlend-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@vietlend.local
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin_dev_pass}
+    ports:
+      - "5050:80"
+    depends_on:
+      postgres-dwh:
+        condition: service_healthy
+
+  airflow-standalone:
+    image: apache/airflow:2.9.3-python3.11
+    container_name: vietlend-airflow
+    restart: unless-stopped
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://vietlend_admin:vietlend_dev_pass@postgres-dwh:5432/vietlend_dwh
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      PYTHONPATH: /opt/airflow/vietlend-dwh
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./orchestration/airflow/dags:/opt/airflow/dags:ro
+      - .:/opt/airflow/vietlend-dwh
+    command: standalone
+    depends_on:
+      postgres-dwh:
+        condition: service_healthy
+
+volumes:
+  pg_dwh_data:

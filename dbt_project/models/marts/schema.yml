@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: fct_loan_disbursements
+    description: "Incremental loan disbursement & portfolio position fact table"
+    columns:
+      - name: loan_id
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        tests:
+          - not_null
+      - name: branch_code
+        tests:
+          - not_null
+      - name: loan_status
+        tests:
+          - accepted_values:
+              values: ['ACTIVE', 'CLOSED', 'DELINQUENT', 'NPL', 'WRITTEN_OFF']
+
+  - name: mart_branch_kpi
+    description: "Executive branch-level AUM, Yield, PAR30 and NPL KPI mart"
+    columns:
+      - name: branch_code
+        tests:
+          - unique
+          - not_null
+      - name: total_loans
+        tests:
+          - not_null

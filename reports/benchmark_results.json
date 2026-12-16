@@ -1,0 +1,175 @@
+{
+  "generated_at": "2026-12-20T16:36:33Z",
+  "sqlite_version": "3.46.1",
+  "iterations_per_query": 7,
+  "table_row_counts": {
+    "fact_loan_disbursements": 5000,
+    "fact_repayments": 23164,
+    "fact_loan_monthly_snapshot": 30887,
+    "fact_collection_activities": 7875,
+    "dim_customer": 3247
+  },
+  "all_results_identical": true,
+  "avg_speedup_x": 18.32,
+  "cases": [
+    {
+      "case_id": "CASE_01",
+      "title": "Non-SARGable Function Predicate vs. Indexed Date Range",
+      "category": "SARGability & Index Seek",
+      "explanation": "Applying strftime('%Y-%m', payment_date) = '2026-09' disables B-Tree range seeks and forces a full scan of fact_repayments. Rewriting as a half-open range [2026-09-01, 2026-10-01) activates a covering index range scan.",
+      "postgres_note": "In PostgreSQL, replace DATE_TRUNC('month', payment_date) = '2026-09-01' with payment_date >= '2026-09-01' AND payment_date < '2026-10-01' (or create a functional/partitioned index).",
+      "slow_median_ms": 12.819,
+      "slow_mean_ms": 12.856,
+      "fast_median_ms": 0.922,
+      "fast_mean_ms": 0.926,
+      "speedup_x": 13.9,
+      "rows_returned": 36,
+      "result_hash": "e3b4f70642773d1f",
+      "results_identical": true,
+      "slow_plan": [
+        "[id=8, parent=0] SCAN fact_repayments USING INDEX idx_fact_repay_branch_due"
+      ],
+      "fast_plan": [
+        "[id=7, parent=0] SEARCH fact_repayments USING COVERING INDEX idx_fact_repay_paydate_status (payment_date>? AND payment_date<?)",
+        "[id=14, parent=0] USE TEMP B-TREE FOR GROUP BY"
+      ]
+    },
+    {
+      "case_id": "CASE_02",
+      "title": "Correlated Subquery (O(N^2)) vs. Single-Pass CTE + Window Function",
+      "category": "Query Rewrite & Algorithmic Complexity",
+      "explanation": "Evaluating a correlated subquery per disbursement row re-aggregates repayments hundreds of times. Computing loan totals once in a CTE and applying AVG() OVER (PARTITION BY branch_sk) reduces execution to linear O(N) time.",
+      "postgres_note": "In PostgreSQL, HashAggregate + WindowAgg eliminates nested loop re-scans and drastically lowers Shared Hit buffer reads in EXPLAIN (ANALYZE, BUFFERS).",
+      "slow_median_ms": 17.794,
+      "slow_mean_ms": 17.789,
+      "fast_median_ms": 1.876,
+      "fast_mean_ms": 1.878,
+      "speedup_x": 9.49,
+      "rows_returned": 125,
+      "result_hash": "5fc460ebd0f12a8c",
+      "results_identical": true,
+      "slow_plan": [
+        "[id=4, parent=0] SEARCH d USING INDEX idx_fact_disb_month_branch (origination_month=?)",
+        "[id=10, parent=0] CORRELATED SCALAR SUBQUERY 1",
+        "[id=16, parent=10] SEARCH r USING INDEX idx_fact_repay_loan_inst (loan_id=?)",
+        "[id=32, parent=0] CORRELATED SCALAR SUBQUERY 3",
+        "[id=35, parent=32] CO-ROUTINE (subquery-2)",
+        "[id=44, parent=35] SEARCH d2 USING INDEX idx_fact_disb_month_branch (origination_month=? AND branch_sk=?)",
+        "[id=51, parent=35] SEARCH r2 USING INDEX idx_fact_repay_loan_inst (loan_id=?) LEFT-JOIN",
+        "[id=59, parent=35] USE TEMP B-TREE FOR GROUP BY",
+        "[id=105, parent=32] SCAN (subquery-2)",
+        "[id=122, parent=0] USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "fast_plan": [
+        "[id=2, parent=0] CO-ROUTINE scored",
+        "[id=5, parent=2] CO-ROUTINE (subquery-4)",
+        "[id=7, parent=5] CO-ROUTINE loan_totals",
+        "[id=16, parent=7] SEARCH d USING INDEX idx_fact_disb_month_branch (origination_month=?)",
+        "[id=21, parent=7] SEARCH r USING INDEX idx_fact_repay_loan_inst (loan_id=?) LEFT-JOIN",
+        "[id=29, parent=7] USE TEMP B-TREE FOR GROUP BY",
+        "[id=80, parent=5] SCAN loan_totals",
+        "[id=92, parent=5] USE TEMP B-TREE FOR ORDER BY",
+        "[id=111, parent=2] SCAN (subquery-4)",
+        "[id=171, parent=0] SCAN scored",
+        "[id=183, parent=0] USE TEMP B-TREE FOR ORDER BY"
+      ]
+    },
+    {
+      "case_id": "CASE_03",
+      "title": "Full Table Scan vs. Composite Covering Index (Index-Only Scan)",
+      "category": "Indexing Strategy",
+      "explanation": "Portfolio delinquency summaries by (snapshot_month, branch_sk, dpd_bucket) scan the entire snapshot table without a composite index. Adding a covering index (snapshot_month, branch_sk, dpd_bucket, outstanding_principal_vnd) enables an Index-Only Scan without touching base table heap pages.",
+      "postgres_note": "In PostgreSQL 16, use CREATE INDEX ... ON fact_loan_monthly_snapshot (snapshot_month, branch_sk, dpd_bucket) INCLUDE (outstanding_principal_vnd) for Index Only Scans.",
+      "slow_median_ms": 1.533,
+      "slow_mean_ms": 1.612,
+      "fast_median_ms": 0.138,
+      "fast_mean_ms": 0.141,
+      "speedup_x": 11.11,
+      "rows_returned": 46,
+      "result_hash": "a8dc31c4a964deb8",
+      "results_identical": true,
+      "slow_plan": [
+        "[id=8, parent=0] SEARCH fact_loan_monthly_snapshot USING INDEX sqlite_autoindex_fact_loan_monthly_snapshot_1 (snapshot_month=?)",
+        "[id=16, parent=0] USE TEMP B-TREE FOR GROUP BY"
+      ],
+      "fast_plan": [
+        "[id=7, parent=0] SEARCH fact_loan_monthly_snapshot USING COVERING INDEX idx_fact_snap_month_branch_bucket (snapshot_month=? AND branch_sk>? AND branch_sk<?)"
+      ]
+    },
+    {
+      "case_id": "CASE_04",
+      "title": "Cross-Table OR Filter vs. Disjoint UNION ALL Index Seeks",
+      "category": "Predicate Decomposition",
+      "explanation": "An OR predicate spanning columns from two different joined tables (d.branch_sk = ? OR c.province = ?) prevents the optimizer from seeking either table's index, triggering a full scan. Splitting into two disjoint UNION ALL branches lets each branch execute a tight index seek.",
+      "postgres_note": "PostgreSQL cannot use BitmapOr across different base relations; decomposing cross-table ORs into UNION ALL unlocks Index Scans on each branch.",
+      "slow_median_ms": 1.74,
+      "slow_mean_ms": 1.756,
+      "fast_median_ms": 0.027,
+      "fast_mean_ms": 0.031,
+      "speedup_x": 64.44,
+      "rows_returned": 5,
+      "result_hash": "550d3f8ed586154f",
+      "results_identical": true,
+      "slow_plan": [
+        "[id=5, parent=0] SCAN d USING INDEX sqlite_autoindex_fact_loan_disbursements_1",
+        "[id=8, parent=0] SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+      ],
+      "fast_plan": [
+        "[id=1, parent=0] MERGE (UNION ALL)",
+        "[id=3, parent=1] LEFT",
+        "[id=8, parent=3] SEARCH d USING INDEX idx_fact_disb_month_branch (origination_month=? AND branch_sk=?)",
+        "[id=14, parent=3] SEARCH c USING INTEGER PRIMARY KEY (rowid=?)",
+        "[id=25, parent=3] USE TEMP B-TREE FOR ORDER BY",
+        "[id=38, parent=1] RIGHT",
+        "[id=44, parent=38] SEARCH c USING INDEX idx_dim_customer_tier (credit_tier=? AND province=?)",
+        "[id=50, parent=38] SEARCH d USING INDEX idx_fact_disb_customer (customer_sk=?)",
+        "[id=70, parent=38] USE TEMP B-TREE FOR ORDER BY"
+      ]
+    },
+    {
+      "case_id": "CASE_05",
+      "title": "Deep OFFSET Pagination (OFFSET 15,848) vs. Row-Value Keyset Seek",
+      "category": "Pagination Optimization",
+      "explanation": "LIMIT 50 OFFSET 15,848 forces the engine to scan and discard 15,848 index entries before returning 50 rows. ANSI row-value keyset pagination WHERE (payment_date, payment_id) > (?, ?) seeks directly to the cursor in O(log N).",
+      "postgres_note": "In PostgreSQL, row-value comparison WHERE (payment_date, payment_id) > ($1, $2) ORDER BY payment_date, payment_id LIMIT 50 uses a single B-Tree seek.",
+      "slow_median_ms": 0.552,
+      "slow_mean_ms": 0.557,
+      "fast_median_ms": 0.06,
+      "fast_mean_ms": 0.062,
+      "speedup_x": 9.2,
+      "rows_returned": 50,
+      "result_hash": "4fe10d626280b929",
+      "results_identical": true,
+      "slow_plan": [
+        "[id=8, parent=0] SEARCH fact_repayments USING INDEX idx_fact_repay_keyset (payment_date>?)"
+      ],
+      "fast_plan": [
+        "[id=5, parent=0] SEARCH fact_repayments USING INDEX idx_fact_repay_keyset ((payment_date,payment_id)>(?,?))"
+      ]
+    },
+    {
+      "case_id": "CASE_06",
+      "title": "Exploding 1:N JOIN + DISTINCT vs. Indexed EXISTS Semi-Join",
+      "category": "Join Strategy",
+      "explanation": "Finding active paying customers via JOIN + DISTINCT materializes all ~21k repayment rows (7+ rows per borrower) and spills into a Temp B-Tree for DISTINCT deduplication. An indexed EXISTS semi-join short-circuits on the very first match.",
+      "postgres_note": "PostgreSQL compiles indexed EXISTS into a Semi Join with early exit, eliminating Sort/Unique memory spills.",
+      "slow_median_ms": 5.316,
+      "slow_mean_ms": 5.535,
+      "fast_median_ms": 3.018,
+      "fast_mean_ms": 3.04,
+      "speedup_x": 1.76,
+      "rows_returned": 2083,
+      "result_hash": "989271ab29ca8f51",
+      "results_identical": true,
+      "slow_plan": [
+        "[id=5, parent=0] SCAN c",
+        "[id=9, parent=0] SEARCH r USING COVERING INDEX idx_fact_repay_cust_status (customer_sk=? AND payment_status=?)"
+      ],
+      "fast_plan": [
+        "[id=3, parent=0] SCAN c",
+        "[id=8, parent=0] CORRELATED SCALAR SUBQUERY 1",
+        "[id=12, parent=8] SEARCH r USING COVERING INDEX idx_fact_repay_cust_status (customer_sk=? AND payment_status=?)"
+      ]
+    }
+  ]
+}

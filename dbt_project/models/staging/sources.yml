@@ -1,0 +1,19 @@
+version: 2
+
+sources:
+  - name: core_lending
+    schema: core_lending
+    description: "Core collateralized lending OLTP tables replicated into PostgreSQL"
+    freshness:
+      warn_after: {count: 12, period: hour}
+      error_after: {count: 24, period: hour}
+    tables:
+      - name: loan_contracts
+        loaded_at_field: updated_at
+        description: "Originated collateralized loan contracts"
+      - name: payment_transactions
+        loaded_at_field: created_at
+        description: "Range-partitioned borrower repayment ledger"
+      - name: customers
+        loaded_at_field: updated_at
+        description: "Customer KYC & credit profile master"
