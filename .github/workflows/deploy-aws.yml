@@ -70,6 +70,41 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Debug OIDC claims & Role ARN format (temporary)
+        env:
+          ROLE_ARN: ${{ secrets.AWS_GITHUB_OIDC_ROLE_ARN }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, re, urllib.request
+
+          arn = os.environ.get("ROLE_ARN", "")
+          print("role_arn_set:", bool(arn))
+          print("has_whitespace_ends:", arn != arn.strip())
+          print("has_quotes:", any(q in arn for q in ('"', "'")))
+          m = re.match(r"^arn:([^:]+):([^:]+):([^:]*):([^:]*):([^/]+)/(.*)$", arn.strip())
+          if m:
+              part, svc, reg, acct, rtype, rname = m.groups()
+              masked_acct = (acct[:1] + "x" * (len(acct) - 1)) if acct else ""
+              print(f"arn_parsed: partition={part} service={svc} region={reg!r} acct={masked_acct}(len={len(acct)},digits={acct.isdigit()}) type={rtype} name={rname}")
+          else:
+              print("arn_parsed: INVALID_FORMAT (len=%d)" % len(arn))
+
+          req_url = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL")
+          req_tok = os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN")
+          if not req_url or not req_tok:
+              print("oidc_env: MISSING_ID_TOKEN_VARS")
+          else:
+              url = f"{req_url}&audience=sts.amazonaws.com"
+              req = urllib.request.Request(url, headers={"Authorization": f"Bearer {req_tok}"})
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  jwt = json.loads(resp.read().decode())["value"]
+              payload_b64 = jwt.split(".")[1]
+              payload_b64 += "=" * (-len(payload_b64) % 4)
+              claims = json.loads(base64.urlsafe_b64decode(payload_b64).decode())
+              for k in ("iss", "aud", "sub", "repository", "environment", "ref"):
+                  print(f"jwt.{k}: {claims.get(k)!r}")
+          PY
+
       - name: Configure AWS credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
