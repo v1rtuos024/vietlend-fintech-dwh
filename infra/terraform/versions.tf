@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.6.0"
+  required_version = ">= 1.10.0"
 
   required_providers {
     aws = {
@@ -12,14 +12,14 @@ terraform {
     }
   }
 
-  # Optional remote state backend (uncomment after bootstrapping an S3 state bucket):
-  # backend "s3" {
-  #   bucket       = "vietlend-terraform-state-<account-id>"
-  #   key          = "prod/terraform.tfstate"
-  #   region       = "ap-southeast-1"
-  #   encrypt      = true
-  #   use_lockfile = true
-  # }
+  # Partial S3 remote state backend; bucket & env key are supplied dynamically
+  # via `terraform init -backend-config=...` so no AWS account ID is committed to Git.
+  backend "s3" {
+    key          = "dev/terraform.tfstate"
+    region       = "ap-southeast-1"
+    encrypt      = true
+    use_lockfile = true
+  }
 }
 
 provider "aws" {

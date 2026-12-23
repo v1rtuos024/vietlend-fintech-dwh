@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>VietLend — Collateralized Lending Data Warehouse &amp; SQL Analytics</title>
+<title>VietLend — Kho Dữ Liệu Cho Vay Cầm Cố &amp; Phân Tích SQL</title>
 <style>
   :root {
     --bg: #0b1220; --card: #111c31; --border: #1e2d4a;
@@ -23,10 +23,22 @@
   }
   h1 { margin: 0; font-size: 1.65rem; color: #f8fafc; }
   .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+  .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .pill {
     background: rgba(34, 197, 94, 0.14); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.35);
     padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
   }
+  .lang-toggle {
+    display: inline-flex; background: var(--card); border: 1px solid var(--border);
+    border-radius: 999px; padding: 3px; gap: 2px;
+  }
+  .lang-btn {
+    background: transparent; color: var(--muted); border: none; border-radius: 999px;
+    padding: 4px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .lang-btn:hover { color: #f8fafc; }
+  .lang-btn.active { background: var(--accent); color: #0b1220; }
   .kpi-grid {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 14px; margin-bottom: 22px;
@@ -57,200 +69,269 @@
 <div class="container">
   <header>
     <div>
-      <h1>VietLend Collateralized Lending Data Warehouse &amp; SQL Lab</h1>
-      <div class="subtitle">Collateralized Lending Medallion Data Warehouse &amp; SQL Optimization Platform &bull; Snapshot: 2026-10</div>
+      <h1><span data-en="VietLend Collateralized Lending Data Warehouse &amp; SQL Lab" data-vi="VietLend — Kho Dữ Liệu Cho Vay Cầm Cố &amp; Phòng Lab SQL">VietLend — Kho Dữ Liệu Cho Vay Cầm Cố &amp; Phòng Lab SQL</span></h1>
+      <div class="subtitle"><span data-en="Collateralized Lending Medallion Data Warehouse &amp; SQL Optimization Platform • Snapshot: 2026-10" data-vi="Nền tảng Kho Dữ Liệu Medallion &amp; Tối Ưu Truy Vấn SQL cho Cho Vay Cầm Cố • Kỳ chốt: 2026-10">Nền tảng Kho Dữ Liệu Medallion &amp; Tối Ưu Truy Vấn SQL cho Cho Vay Cầm Cố • Kỳ chốt: 2026-10</span></div>
     </div>
-    <div class="pill">DQ Audit: 12/12 PASS &bull; Avg SQL Speedup: 18.32x</div>
+    <div class="header-actions">
+      <div class="pill"><span data-en="DQ Audit: 12/12 PASS • Avg SQL Speedup: 16.27x" data-vi="Kiểm định DQ: 12/12 ĐẠT • Tăng tốc SQL TB: 16.27x">Kiểm định DQ: 12/12 ĐẠT • Tăng tốc SQL TB: 16.27x</span></div>
+      <div class="lang-toggle" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang-btn="vi" onclick="setLang('vi')">VI</button>
+        <button type="button" class="lang-btn" data-lang-btn="en" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
   </header>
 
   <section class="kpi-grid">
     <div class="card">
-      <div class="kpi-label">Total Disbursed (12M)</div>
-      <div class="kpi-val">341.9B VND</div>
-      <div class="kpi-sub">5,000 loans &bull; Avg 68.4M VND</div>
+      <div class="kpi-label"><span data-en="Total Disbursed (12M)" data-vi="Tổng giải ngân (12 tháng)">Tổng giải ngân (12 tháng)</span></div>
+      <div class="kpi-val"><span data-en="341.9B VND" data-vi="341.9 tỷ VND">341.9 tỷ VND</span></div>
+      <div class="kpi-sub"><span data-en="5,000 loans • Avg 68.4M VND" data-vi="5,000 khoản vay • TB 68.4 triệu VND">5,000 khoản vay • TB 68.4 triệu VND</span></div>
     </div>
     <div class="card">
-      <div class="kpi-label">Active AUM (2026-10)</div>
-      <div class="kpi-val">222.1B VND</div>
-      <div class="kpi-sub">4,031 active contracts &bull; LTV 62.0%</div>
+      <div class="kpi-label"><span data-en="Active AUM (2026-10)" data-vi="Dư nợ đang hoạt động (2026-10)">Dư nợ đang hoạt động (2026-10)</span></div>
+      <div class="kpi-val"><span data-en="222.1B VND" data-vi="222.1 tỷ VND">222.1 tỷ VND</span></div>
+      <div class="kpi-sub"><span data-en="4,031 active contracts • LTV 62.0%" data-vi="4,031 hợp đồng đang vay • LTV 62.0%">4,031 hợp đồng đang vay • LTV 62.0%</span></div>
     </div>
     <div class="card">
-      <div class="kpi-label">Gross Revenue</div>
-      <div class="kpi-val">55.9B VND</div>
-      <div class="kpi-sub">Insurance attach: 51.8%</div>
+      <div class="kpi-label"><span data-en="Gross Revenue" data-vi="Doanh thu gộp">Doanh thu gộp</span></div>
+      <div class="kpi-val"><span data-en="55.9B VND" data-vi="55.9 tỷ VND">55.9 tỷ VND</span></div>
+      <div class="kpi-sub"><span data-en="Insurance attach: 51.8%" data-vi="Tỷ lệ đính kèm bảo hiểm: 51.8%">Tỷ lệ đính kèm bảo hiểm: 51.8%</span></div>
     </div>
     <div class="card">
-      <div class="kpi-label">Credit Risk (PAR30 / NPL)</div>
+      <div class="kpi-label"><span data-en="Credit Risk (PAR30 / NPL)" data-vi="Rủi ro tín dụng (PAR30 / Nợ xấu NPL)">Rủi ro tín dụng (PAR30 / Nợ xấu NPL)</span></div>
       <div class="kpi-val" style="color:var(--amber);">14.25% / 11.16%</div>
-      <div class="kpi-sub">High/Critical AI Risk Loans: 729</div>
+      <div class="kpi-sub"><span data-en="High/Critical AI Risk Loans: 729" data-vi="Khoản vay rủi ro AI Cao/Nghiêm trọng: 729">Khoản vay rủi ro AI Cao/Nghiêm trọng: 729</span></div>
     </div>
     <div class="card">
-      <div class="kpi-label">Fraud &amp; Policy Alerts</div>
+      <div class="kpi-label"><span data-en="Fraud &amp; Policy Alerts" data-vi="Cảnh báo gian lận &amp; chính sách">Cảnh báo gian lận &amp; chính sách</span></div>
       <div class="kpi-val" style="color:var(--red);">100</div>
-      <div class="kpi-sub">Stacking, Threshold Split, LTV Outliers</div>
+      <div class="kpi-sub"><span data-en="Stacking, Threshold Split, LTV Outliers" data-vi="Vay chồng chéo, Chia nhỏ hạn mức, LTV vượt ngưỡng">Vay chồng chéo, Chia nhỏ hạn mức, LTV vượt ngưỡng</span></div>
     </div>
   </section>
 
   <section class="grid-2">
     <div class="card">
-      <h2>Monthly Origination Volume (Billion VND)</h2>
+      <h2><span data-en="Monthly Origination Volume (Billion VND)" data-vi="Sản lượng giải ngân theo tháng (Tỷ VND)">Sản lượng giải ngân theo tháng (Tỷ VND)</span></h2>
       <svg viewBox="0 0 600 220" width="100%" height="220" role="img">
 <line x1="40" y1="178" x2="584" y2="178" stroke="#334155" stroke-width="1"/>
 <rect x="48" y="85" width="29" height="93" rx="4" fill="#38bdf8"/>
-<text x="62.5" y="80" text-anchor="middle" fill="#cbd5e1" font-size="10">20.4B</text>
-<text x="62.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">25-11</text>
+<text x="62.5" y="80" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="20.4B" data-vi="20.4 tỷ">20.4 tỷ</text>
+<text x="62.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="25-11" data-vi="25-11">25-11</text>
 <rect x="93" y="58" width="29" height="120" rx="4" fill="#38bdf8"/>
-<text x="107.5" y="53" text-anchor="middle" fill="#cbd5e1" font-size="10">26.3B</text>
-<text x="107.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">25-12</text>
+<text x="107.5" y="53" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="26.3B" data-vi="26.3 tỷ">26.3 tỷ</text>
+<text x="107.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="25-12" data-vi="25-12">25-12</text>
 <rect x="138" y="44" width="29" height="134" rx="4" fill="#38bdf8"/>
-<text x="152.5" y="39" text-anchor="middle" fill="#cbd5e1" font-size="10">29.1B</text>
-<text x="152.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">26-01</text>
+<text x="152.5" y="39" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="29.1B" data-vi="29.1 tỷ">29.1 tỷ</text>
+<text x="152.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="26-01" data-vi="26-01">26-01</text>
 <rect x="184" y="55" width="29" height="123" rx="4" fill="#38bdf8"/>
-<text x="198.5" y="50" text-anchor="middle" fill="#cbd5e1" font-size="10">26.8B</text>
-<text x="198.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">26-02</text>
+<text x="198.5" y="50" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="26.8B" data-vi="26.8 tỷ">26.8 tỷ</text>
+<text x="198.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="26-02" data-vi="26-02">26-02</text>
 <rect x="229" y="40" width="29" height="138" rx="4" fill="#38bdf8"/>
-<text x="243.5" y="35" text-anchor="middle" fill="#cbd5e1" font-size="10">30.2B</text>
-<text x="243.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">26-03</text>
+<text x="243.5" y="35" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="30.2B" data-vi="30.2 tỷ">30.2 tỷ</text>
+<text x="243.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="26-03" data-vi="26-03">26-03</text>
 <rect x="274" y="20" width="29" height="158" rx="4" fill="#38bdf8"/>
-<text x="288.5" y="15" text-anchor="middle" fill="#cbd5e1" font-size="10">34.3B</text>
-<text x="288.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">26-04</text>
+<text x="288.5" y="15" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="34.3B" data-vi="34.3 tỷ">34.3 tỷ</text>
+<text x="288.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="26-04" data-vi="26-04">26-04</text>
 <rect x="320" y="56" width="29" height="122" rx="4" fill="#38bdf8"/>
-<text x="334.5" y="51" text-anchor="middle" fill="#cbd5e1" font-size="10">26.7B</text>
-<text x="334.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">26-05</text>
+<text x="334.5" y="51" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="26.7B" data-vi="26.7 tỷ">26.7 tỷ</text>
+<text x="334.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="26-05" data-vi="26-05">26-05</text>
 <rect x="365" y="34" width="29" height="144" rx="4" fill="#38bdf8"/>
-<text x="379.5" y="29" text-anchor="middle" fill="#cbd5e1" font-size="10">31.5B</text>
-<text x="379.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">26-06</text>
+<text x="379.5" y="29" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="31.5B" data-vi="31.5 tỷ">31.5 tỷ</text>
+<text x="379.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="26-06" data-vi="26-06">26-06</text>
 <rect x="410" y="44" width="29" height="134" rx="4" fill="#38bdf8"/>
-<text x="424.5" y="39" text-anchor="middle" fill="#cbd5e1" font-size="10">29.2B</text>
-<text x="424.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">26-07</text>
+<text x="424.5" y="39" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="29.2B" data-vi="29.2 tỷ">29.2 tỷ</text>
+<text x="424.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="26-07" data-vi="26-07">26-07</text>
 <rect x="456" y="47" width="29" height="131" rx="4" fill="#38bdf8"/>
-<text x="470.5" y="42" text-anchor="middle" fill="#cbd5e1" font-size="10">28.5B</text>
-<text x="470.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">26-08</text>
+<text x="470.5" y="42" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="28.5B" data-vi="28.5 tỷ">28.5 tỷ</text>
+<text x="470.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="26-08" data-vi="26-08">26-08</text>
 <rect x="501" y="49" width="29" height="129" rx="4" fill="#38bdf8"/>
-<text x="515.5" y="44" text-anchor="middle" fill="#cbd5e1" font-size="10">28.1B</text>
-<text x="515.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">26-09</text>
+<text x="515.5" y="44" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="28.1B" data-vi="28.1 tỷ">28.1 tỷ</text>
+<text x="515.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="26-09" data-vi="26-09">26-09</text>
 <rect x="546" y="37" width="29" height="141" rx="4" fill="#38bdf8"/>
-<text x="560.5" y="32" text-anchor="middle" fill="#cbd5e1" font-size="10">30.8B</text>
-<text x="560.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">26-10</text>
+<text x="560.5" y="32" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="30.8B" data-vi="30.8 tỷ">30.8 tỷ</text>
+<text x="560.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="26-10" data-vi="26-10">26-10</text>
 </svg>
     </div>
     <div class="card">
-      <h2>Active AUM by DPD Delinquency Bucket (Billion VND)</h2>
+      <h2><span data-en="Active AUM by DPD Delinquency Bucket (Billion VND)" data-vi="Dư nợ đang hoạt động theo nhóm quá hạn DPD (Tỷ VND)">Dư nợ đang hoạt động theo nhóm quá hạn DPD (Tỷ VND)</span></h2>
       <svg viewBox="0 0 520 220" width="100%" height="220" role="img">
 <line x1="40" y1="178" x2="504" y2="178" stroke="#334155" stroke-width="1"/>
 <rect x="56" y="20" width="59" height="158" rx="4" fill="#22c55e"/>
-<text x="85.5" y="15" text-anchor="middle" fill="#cbd5e1" font-size="10">182.5B</text>
-<text x="85.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">B0 CURRENT</text>
+<text x="85.5" y="15" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="182.5B" data-vi="182.5 tỷ">182.5 tỷ</text>
+<text x="85.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="B0 CURRENT" data-vi="B0 Đúng hạn">B0 Đúng hạn</text>
 <rect x="149" y="172" width="59" height="6" rx="4" fill="#eab308"/>
-<text x="178.5" y="167" text-anchor="middle" fill="#cbd5e1" font-size="10">7.9B</text>
-<text x="178.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">B1 1 30</text>
+<text x="178.5" y="167" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="7.9B" data-vi="7.9 tỷ">7.9 tỷ</text>
+<text x="178.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="B1 1 30" data-vi="B1 (1-30N)">B1 (1-30N)</text>
 <rect x="242" y="175" width="59" height="3" rx="4" fill="#f97316"/>
-<text x="271.5" y="170" text-anchor="middle" fill="#cbd5e1" font-size="10">3.9B</text>
-<text x="271.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">B2 31 60</text>
+<text x="271.5" y="170" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="3.9B" data-vi="3.9 tỷ">3.9 tỷ</text>
+<text x="271.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="B2 31 60" data-vi="B2 (31-60N)">B2 (31-60N)</text>
 <rect x="335" y="176" width="59" height="2" rx="4" fill="#ef4444"/>
-<text x="364.5" y="171" text-anchor="middle" fill="#cbd5e1" font-size="10">2.9B</text>
-<text x="364.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">B3 61 90</text>
+<text x="364.5" y="171" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="2.9B" data-vi="2.9 tỷ">2.9 tỷ</text>
+<text x="364.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="B3 61 90" data-vi="B3 (61-90N)">B3 (61-90N)</text>
 <rect x="428" y="157" width="59" height="21" rx="4" fill="#b91c1c"/>
-<text x="457.5" y="152" text-anchor="middle" fill="#cbd5e1" font-size="10">24.8B</text>
-<text x="457.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">B4 NPL 90P</text>
+<text x="457.5" y="152" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="24.8B" data-vi="24.8 tỷ">24.8 tỷ</text>
+<text x="457.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="B4 NPL 90P" data-vi="B4 Nợ xấu &gt;90N">B4 Nợ xấu &gt;90N</text>
 </svg>
     </div>
   </section>
 
   <section class="grid-2">
     <div class="card">
-      <h2>SQL Performance Tuning Speedup (6 Production Patterns)</h2>
+      <h2><span data-en="SQL Performance Tuning Speedup (6 Production Patterns)" data-vi="Mức tăng tốc tối ưu SQL (6 mẫu truy vấn thực tế)">Mức tăng tốc tối ưu SQL (6 mẫu truy vấn thực tế)</span></h2>
       <svg viewBox="0 0 520 220" width="100%" height="220" role="img">
 <line x1="40" y1="178" x2="504" y2="178" stroke="#334155" stroke-width="1"/>
-<rect x="54" y="144" width="49" height="34" rx="4" fill="#a855f7"/>
-<text x="78.5" y="139" text-anchor="middle" fill="#cbd5e1" font-size="10">13.9x</text>
-<text x="78.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">C01</text>
-<rect x="131" y="155" width="49" height="23" rx="4" fill="#a855f7"/>
-<text x="155.5" y="150" text-anchor="middle" fill="#cbd5e1" font-size="10">9.5x</text>
-<text x="155.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">C02</text>
-<rect x="208" y="151" width="49" height="27" rx="4" fill="#a855f7"/>
-<text x="232.5" y="146" text-anchor="middle" fill="#cbd5e1" font-size="10">11.1x</text>
-<text x="232.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">C03</text>
+<rect x="54" y="139" width="49" height="39" rx="4" fill="#a855f7"/>
+<text x="78.5" y="134" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="13.3x" data-vi="13.3x">13.3x</text>
+<text x="78.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="C01" data-vi="C01">C01</text>
+<rect x="131" y="150" width="49" height="28" rx="4" fill="#a855f7"/>
+<text x="155.5" y="145" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="9.5x" data-vi="9.5x">9.5x</text>
+<text x="155.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="C02" data-vi="C02">C02</text>
+<rect x="208" y="147" width="49" height="31" rx="4" fill="#a855f7"/>
+<text x="232.5" y="142" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="10.7x" data-vi="10.7x">10.7x</text>
+<text x="232.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="C03" data-vi="C03">C03</text>
 <rect x="286" y="20" width="49" height="158" rx="4" fill="#a855f7"/>
-<text x="310.5" y="15" text-anchor="middle" fill="#cbd5e1" font-size="10">64.4x</text>
-<text x="310.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">C04</text>
-<rect x="363" y="156" width="49" height="22" rx="4" fill="#a855f7"/>
-<text x="387.5" y="151" text-anchor="middle" fill="#cbd5e1" font-size="10">9.2x</text>
-<text x="387.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">C05</text>
-<rect x="440" y="174" width="49" height="4" rx="4" fill="#a855f7"/>
-<text x="464.5" y="169" text-anchor="middle" fill="#cbd5e1" font-size="10">1.8x</text>
-<text x="464.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">C06</text>
+<text x="310.5" y="15" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="53.3x" data-vi="53.3x">53.3x</text>
+<text x="310.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="C04" data-vi="C04">C04</text>
+<rect x="363" y="152" width="49" height="26" rx="4" fill="#a855f7"/>
+<text x="387.5" y="147" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="8.8x" data-vi="8.8x">8.8x</text>
+<text x="387.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="C05" data-vi="C05">C05</text>
+<rect x="440" y="173" width="49" height="5" rx="4" fill="#a855f7"/>
+<text x="464.5" y="168" text-anchor="middle" fill="#cbd5e1" font-size="10" data-en="1.9x" data-vi="1.9x">1.9x</text>
+<text x="464.5" y="194" text-anchor="middle" fill="#94a3b8" font-size="9" data-en="C06" data-vi="C06">C06</text>
 </svg>
     </div>
     <div class="card">
-      <h2>DPD Bucket Roll-Rate Transition Matrix (%)</h2>
+      <h2><span data-en="DPD Bucket Roll-Rate Transition Matrix (%)" data-vi="Ma trận chuyển nhóm nợ DPD (%)">Ma trận chuyển nhóm nợ DPD (%)</span></h2>
       <table>
         <thead>
-          <tr><th>From Bucket</th><th class="num">Obs</th><th class="num">To B0</th><th class="num">To B1</th><th class="num">To B2</th><th class="num">To B3</th><th class="num">To NPL</th></tr>
+          <tr>
+            <th><span data-en="From Bucket" data-vi="Từ nhóm nợ">Từ nhóm nợ</span></th>
+            <th class="num"><span data-en="Obs" data-vi="Số quan sát">Số quan sát</span></th>
+            <th class="num"><span data-en="To B0" data-vi="Sang B0">Sang B0</span></th>
+            <th class="num"><span data-en="To B1" data-vi="Sang B1">Sang B1</span></th>
+            <th class="num"><span data-en="To B2" data-vi="Sang B2">Sang B2</span></th>
+            <th class="num"><span data-en="To B3" data-vi="Sang B3">Sang B3</span></th>
+            <th class="num"><span data-en="To NPL" data-vi="Sang Nợ xấu">Sang Nợ xấu</span></th>
+          </tr>
         </thead>
-        <tbody><tr><td><code>B0_CURRENT</code></td><td class='num'>20,511</td><td class='num'>95.5%</td><td class='num'>4.5%</td><td class='num'>0.1%</td><td class='num'>0.0%</td><td class='num'>0.0%</td></tr>
-<tr><td><code>B1_1_30</code></td><td class='num'>1,026</td><td class='num'>22.9%</td><td class='num'>24.9%</td><td class='num'>51.8%</td><td class='num'>0.5%</td><td class='num'>0.0%</td></tr>
-<tr><td><code>B2_31_60</code></td><td class='num'>475</td><td class='num'>1.1%</td><td class='num'>0.0%</td><td class='num'>0.0%</td><td class='num'>97.3%</td><td class='num'>1.7%</td></tr>
-<tr><td><code>B3_61_90</code></td><td class='num'>404</td><td class='num'>1.2%</td><td class='num'>0.0%</td><td class='num'>0.0%</td><td class='num'>0.2%</td><td class='num'>98.5%</td></tr>
-<tr><td><code>B4_NPL_90P</code></td><td class='num'>1,078</td><td class='num'>1.4%</td><td class='num'>0.0%</td><td class='num'>0.0%</td><td class='num'>0.0%</td><td class='num'>98.6%</td></tr></tbody>
+        <tbody><tr><td><code><span data-en="B0_CURRENT" data-vi="B0 Đúng hạn">B0 Đúng hạn</span></code></td><td class='num'>20,511</td><td class='num'>95.5%</td><td class='num'>4.5%</td><td class='num'>0.1%</td><td class='num'>0.0%</td><td class='num'>0.0%</td></tr>
+<tr><td><code><span data-en="B1_1_30" data-vi="B1 (1-30N)">B1 (1-30N)</span></code></td><td class='num'>1,026</td><td class='num'>22.9%</td><td class='num'>24.9%</td><td class='num'>51.8%</td><td class='num'>0.5%</td><td class='num'>0.0%</td></tr>
+<tr><td><code><span data-en="B2_31_60" data-vi="B2 (31-60N)">B2 (31-60N)</span></code></td><td class='num'>475</td><td class='num'>1.1%</td><td class='num'>0.0%</td><td class='num'>0.0%</td><td class='num'>97.3%</td><td class='num'>1.7%</td></tr>
+<tr><td><code><span data-en="B3_61_90" data-vi="B3 (61-90N)">B3 (61-90N)</span></code></td><td class='num'>404</td><td class='num'>1.2%</td><td class='num'>0.0%</td><td class='num'>0.0%</td><td class='num'>0.2%</td><td class='num'>98.5%</td></tr>
+<tr><td><code><span data-en="B4_NPL_90P" data-vi="B4 Nợ xấu &gt;90N">B4 Nợ xấu &gt;90N</span></code></td><td class='num'>1,078</td><td class='num'>1.4%</td><td class='num'>0.0%</td><td class='num'>0.0%</td><td class='num'>0.0%</td><td class='num'>98.6%</td></tr></tbody>
       </table>
     </div>
   </section>
 
   <section class="card" style="margin-bottom:20px;">
-    <h2>SQL Tuning Lab — Measured Latency &amp; Output Equivalence</h2>
+    <h2><span data-en="SQL Tuning Lab — Measured Latency &amp; Output Equivalence" data-vi="Phòng Lab Tối Ưu SQL — Độ trễ đo được &amp; Đối khớp kết quả">Phòng Lab Tối Ưu SQL — Độ trễ đo được &amp; Đối khớp kết quả</span></h2>
     <table>
       <thead>
-        <tr><th>Case</th><th>Optimization Pattern</th><th class="num">Slow</th><th class="num">Fast</th><th class="num">Speedup</th><th>Equivalence</th></tr>
+        <tr>
+          <th><span data-en="Case" data-vi="Bài toán">Bài toán</span></th>
+          <th><span data-en="Optimization Pattern" data-vi="Kỹ thuật tối ưu">Kỹ thuật tối ưu</span></th>
+          <th class="num"><span data-en="Slow" data-vi="Trước tối ưu">Trước tối ưu</span></th>
+          <th class="num"><span data-en="Fast" data-vi="Sau tối ưu">Sau tối ưu</span></th>
+          <th class="num"><span data-en="Speedup" data-vi="Tăng tốc">Tăng tốc</span></th>
+          <th><span data-en="Equivalence" data-vi="Đối khớp">Đối khớp</span></th>
+        </tr>
       </thead>
-      <tbody><tr><td><code>CASE_01</code></td><td>Non-SARGable Function Predicate vs. Indexed Date Range</td><td class='num'>12.819 ms</td><td class='num'>0.922 ms</td><td class='num'><span class='badge badge-purple'>13.90x</span></td><td><span class='badge badge-green'>MATCH</span></td></tr>
-<tr><td><code>CASE_02</code></td><td>Correlated Subquery (O(N^2)) vs. Single-Pass CTE + Window Function</td><td class='num'>17.794 ms</td><td class='num'>1.876 ms</td><td class='num'><span class='badge badge-purple'>9.49x</span></td><td><span class='badge badge-green'>MATCH</span></td></tr>
-<tr><td><code>CASE_03</code></td><td>Full Table Scan vs. Composite Covering Index (Index-Only Scan)</td><td class='num'>1.533 ms</td><td class='num'>0.138 ms</td><td class='num'><span class='badge badge-purple'>11.11x</span></td><td><span class='badge badge-green'>MATCH</span></td></tr>
-<tr><td><code>CASE_04</code></td><td>Cross-Table OR Filter vs. Disjoint UNION ALL Index Seeks</td><td class='num'>1.740 ms</td><td class='num'>0.027 ms</td><td class='num'><span class='badge badge-purple'>64.44x</span></td><td><span class='badge badge-green'>MATCH</span></td></tr>
-<tr><td><code>CASE_05</code></td><td>Deep OFFSET Pagination (OFFSET 15,848) vs. Row-Value Keyset Seek</td><td class='num'>0.552 ms</td><td class='num'>0.060 ms</td><td class='num'><span class='badge badge-purple'>9.20x</span></td><td><span class='badge badge-green'>MATCH</span></td></tr>
-<tr><td><code>CASE_06</code></td><td>Exploding 1:N JOIN + DISTINCT vs. Indexed EXISTS Semi-Join</td><td class='num'>5.316 ms</td><td class='num'>3.018 ms</td><td class='num'><span class='badge badge-purple'>1.76x</span></td><td><span class='badge badge-green'>MATCH</span></td></tr></tbody>
+      <tbody><tr><td><code>CASE_01</code></td><td><span data-en="Non-SARGable Function Predicate vs. Indexed Date Range" data-vi="Hàm không dùng được chỉ mục (Non-SARGable) → Khoảng ngày có chỉ mục">Hàm không dùng được chỉ mục (Non-SARGable) → Khoảng ngày có chỉ mục</span></td><td class='num'>8.881 ms</td><td class='num'>0.668 ms</td><td class='num'><span class='badge badge-purple'>13.29x</span></td><td><span class='badge badge-green'><span data-en="MATCH" data-vi="KHỚP 100%">KHỚP 100%</span></span></td></tr>
+<tr><td><code>CASE_02</code></td><td><span data-en="Correlated Subquery (O(N^2)) vs. Single-Pass CTE + Window Function" data-vi="Truy vấn con tương quan O(N²) → CTE một lượt + Hàm cửa sổ (Window Function)">Truy vấn con tương quan O(N²) → CTE một lượt + Hàm cửa sổ (Window Function)</span></td><td class='num'>12.279 ms</td><td class='num'>1.292 ms</td><td class='num'><span class='badge badge-purple'>9.50x</span></td><td><span class='badge badge-green'><span data-en="MATCH" data-vi="KHỚP 100%">KHỚP 100%</span></span></td></tr>
+<tr><td><code>CASE_03</code></td><td><span data-en="Full Table Scan vs. Composite Covering Index (Index-Only Scan)" data-vi="Quét toàn bảng (Full Table Scan) → Chỉ mục bao phủ tổ hợp (Index-Only Scan)">Quét toàn bảng (Full Table Scan) → Chỉ mục bao phủ tổ hợp (Index-Only Scan)</span></td><td class='num'>0.977 ms</td><td class='num'>0.091 ms</td><td class='num'><span class='badge badge-purple'>10.74x</span></td><td><span class='badge badge-green'><span data-en="MATCH" data-vi="KHỚP 100%">KHỚP 100%</span></span></td></tr>
+<tr><td><code>CASE_04</code></td><td><span data-en="Cross-Table OR Filter vs. Disjoint UNION ALL Index Seeks" data-vi="Bộ lọc OR liên bảng → Tách nhánh UNION ALL dùng Index Seek">Bộ lọc OR liên bảng → Tách nhánh UNION ALL dùng Index Seek</span></td><td class='num'>1.120 ms</td><td class='num'>0.021 ms</td><td class='num'><span class='badge badge-purple'>53.33x</span></td><td><span class='badge badge-green'><span data-en="MATCH" data-vi="KHỚP 100%">KHỚP 100%</span></span></td></tr>
+<tr><td><code>CASE_05</code></td><td><span data-en="Deep OFFSET Pagination (OFFSET 15,848) vs. Row-Value Keyset Seek" data-vi="Phân trang OFFSET sâu (OFFSET 15,848) → Keyset Seek theo cặp khóa">Phân trang OFFSET sâu (OFFSET 15,848) → Keyset Seek theo cặp khóa</span></td><td class='num'>0.335 ms</td><td class='num'>0.038 ms</td><td class='num'><span class='badge badge-purple'>8.82x</span></td><td><span class='badge badge-green'><span data-en="MATCH" data-vi="KHỚP 100%">KHỚP 100%</span></span></td></tr>
+<tr><td><code>CASE_06</code></td><td><span data-en="Exploding 1:N JOIN + DISTINCT vs. Indexed EXISTS Semi-Join" data-vi="JOIN 1:N phình dữ liệu + DISTINCT → Bán kết nối EXISTS có chỉ mục">JOIN 1:N phình dữ liệu + DISTINCT → Bán kết nối EXISTS có chỉ mục</span></td><td class='num'>3.580 ms</td><td class='num'>1.839 ms</td><td class='num'><span class='badge badge-purple'>1.95x</span></td><td><span class='badge badge-green'><span data-en="MATCH" data-vi="KHỚP 100%">KHỚP 100%</span></span></td></tr></tbody>
     </table>
   </section>
 
   <section class="card" style="margin-bottom:20px;">
-    <h2>Top 10 Branches by Active AUM (Kimball Gold Mart)</h2>
+    <h2><span data-en="Top 10 Branches by Active AUM (Kimball Gold Mart)" data-vi="Top 10 Phòng giao dịch theo Dư nợ đang hoạt động (Kimball Gold Mart)">Top 10 Phòng giao dịch theo Dư nợ đang hoạt động (Kimball Gold Mart)</span></h2>
     <table>
       <thead>
-        <tr><th>Code</th><th>Branch Name</th><th>Region</th><th class="num">Loans</th><th class="num">Active AUM</th><th class="num">PAR30</th><th class="num">NPL</th><th class="num">Ins %</th></tr>
+        <tr>
+          <th><span data-en="Code" data-vi="Mã PGD">Mã PGD</span></th>
+          <th><span data-en="Branch Name" data-vi="Tên phòng giao dịch">Tên phòng giao dịch</span></th>
+          <th><span data-en="Region" data-vi="Khu vực">Khu vực</span></th>
+          <th class="num"><span data-en="Loans" data-vi="Số HĐ">Số HĐ</span></th>
+          <th class="num"><span data-en="Active AUM" data-vi="Dư nợ">Dư nợ</span></th>
+          <th class="num">PAR30</th>
+          <th class="num"><span data-en="NPL" data-vi="Nợ xấu">Nợ xấu</span></th>
+          <th class="num"><span data-en="Ins %" data-vi="Bảo hiểm %">Bảo hiểm %</span></th>
+        </tr>
       </thead>
-      <tbody><tr><td><code>MN05</code></td><td>PGD Long An - Tân An</td><td>Miền Nam</td><td class='num'>251</td><td class='num'>14.14B</td><td class='num'>17.94%</td><td class='num'>13.29%</td><td class='num'>54.2%</td></tr>
-<tr><td><code>MB03</code></td><td>PGD Quảng Ninh - Hạ Long</td><td>Miền Bắc</td><td class='num'>227</td><td class='num'>12.01B</td><td class='num'>8.34%</td><td class='num'>6.86%</td><td class='num'>51.1%</td></tr>
-<tr><td><code>MB04</code></td><td>PGD Thái Nguyên - Hoàng Văn Thụ</td><td>Miền Bắc</td><td class='num'>234</td><td class='num'>11.78B</td><td class='num'>30.84%</td><td class='num'>24.10%</td><td class='num'>51.7%</td></tr>
-<tr><td><code>MB02</code></td><td>PGD Bắc Ninh - Trần Hưng Đạo</td><td>Miền Bắc</td><td class='num'>220</td><td class='num'>11.56B</td><td class='num'>12.21%</td><td class='num'>10.07%</td><td class='num'>51.8%</td></tr>
-<tr><td><code>MT06</code></td><td>PGD Đắk Lắk - Buôn Ma Thuột</td><td>Miền Trung</td><td class='num'>253</td><td class='num'>11.36B</td><td class='num'>10.45%</td><td class='num'>9.77%</td><td class='num'>51.0%</td></tr>
-<tr><td><code>MN07</code></td><td>PGD Bà Rịa - Vũng Tàu</td><td>Miền Nam</td><td class='num'>248</td><td class='num'>11.03B</td><td class='num'>21.78%</td><td class='num'>18.13%</td><td class='num'>50.4%</td></tr>
-<tr><td><code>MN04</code></td><td>PGD Cần Thơ - Ninh Kiều</td><td>Miền Nam</td><td class='num'>245</td><td class='num'>10.75B</td><td class='num'>10.28%</td><td class='num'>9.85%</td><td class='num'>52.6%</td></tr>
-<tr><td><code>MB01</code></td><td>PGD Hải Phòng - Lạch Tray</td><td>Miền Bắc</td><td class='num'>241</td><td class='num'>10.53B</td><td class='num'>10.56%</td><td class='num'>9.02%</td><td class='num'>49.8%</td></tr>
-<tr><td><code>MT03</code></td><td>PGD Nghệ An - TP Vinh</td><td>Miền Trung</td><td class='num'>237</td><td class='num'>10.34B</td><td class='num'>18.09%</td><td class='num'>16.44%</td><td class='num'>52.7%</td></tr>
-<tr><td><code>MT05</code></td><td>PGD Khánh Hòa - Nha Trang</td><td>Miền Trung</td><td class='num'>214</td><td class='num'>9.89B</td><td class='num'>11.29%</td><td class='num'>7.65%</td><td class='num'>50.9%</td></tr></tbody>
+      <tbody><tr><td><code>MN05</code></td><td>PGD Long An - Tân An</td><td>Miền Nam</td><td class='num'>251</td><td class='num'><span data-en="14.14B" data-vi="14.14 tỷ">14.14 tỷ</span></td><td class='num'>17.94%</td><td class='num'>13.29%</td><td class='num'>54.2%</td></tr>
+<tr><td><code>MB03</code></td><td>PGD Quảng Ninh - Hạ Long</td><td>Miền Bắc</td><td class='num'>227</td><td class='num'><span data-en="12.01B" data-vi="12.01 tỷ">12.01 tỷ</span></td><td class='num'>8.34%</td><td class='num'>6.86%</td><td class='num'>51.1%</td></tr>
+<tr><td><code>MB04</code></td><td>PGD Thái Nguyên - Hoàng Văn Thụ</td><td>Miền Bắc</td><td class='num'>234</td><td class='num'><span data-en="11.78B" data-vi="11.78 tỷ">11.78 tỷ</span></td><td class='num'>30.84%</td><td class='num'>24.10%</td><td class='num'>51.7%</td></tr>
+<tr><td><code>MB02</code></td><td>PGD Bắc Ninh - Trần Hưng Đạo</td><td>Miền Bắc</td><td class='num'>220</td><td class='num'><span data-en="11.56B" data-vi="11.56 tỷ">11.56 tỷ</span></td><td class='num'>12.21%</td><td class='num'>10.07%</td><td class='num'>51.8%</td></tr>
+<tr><td><code>MT06</code></td><td>PGD Đắk Lắk - Buôn Ma Thuột</td><td>Miền Trung</td><td class='num'>253</td><td class='num'><span data-en="11.36B" data-vi="11.36 tỷ">11.36 tỷ</span></td><td class='num'>10.45%</td><td class='num'>9.77%</td><td class='num'>51.0%</td></tr>
+<tr><td><code>MN07</code></td><td>PGD Bà Rịa - Vũng Tàu</td><td>Miền Nam</td><td class='num'>248</td><td class='num'><span data-en="11.03B" data-vi="11.03 tỷ">11.03 tỷ</span></td><td class='num'>21.78%</td><td class='num'>18.13%</td><td class='num'>50.4%</td></tr>
+<tr><td><code>MN04</code></td><td>PGD Cần Thơ - Ninh Kiều</td><td>Miền Nam</td><td class='num'>245</td><td class='num'><span data-en="10.75B" data-vi="10.75 tỷ">10.75 tỷ</span></td><td class='num'>10.28%</td><td class='num'>9.85%</td><td class='num'>52.6%</td></tr>
+<tr><td><code>MB01</code></td><td>PGD Hải Phòng - Lạch Tray</td><td>Miền Bắc</td><td class='num'>241</td><td class='num'><span data-en="10.53B" data-vi="10.53 tỷ">10.53 tỷ</span></td><td class='num'>10.56%</td><td class='num'>9.02%</td><td class='num'>49.8%</td></tr>
+<tr><td><code>MT03</code></td><td>PGD Nghệ An - TP Vinh</td><td>Miền Trung</td><td class='num'>237</td><td class='num'><span data-en="10.34B" data-vi="10.34 tỷ">10.34 tỷ</span></td><td class='num'>18.09%</td><td class='num'>16.44%</td><td class='num'>52.7%</td></tr>
+<tr><td><code>MT05</code></td><td>PGD Khánh Hòa - Nha Trang</td><td>Miền Trung</td><td class='num'>214</td><td class='num'><span data-en="9.89B" data-vi="9.89 tỷ">9.89 tỷ</span></td><td class='num'>11.29%</td><td class='num'>7.65%</td><td class='num'>50.9%</td></tr></tbody>
     </table>
   </section>
 
   <section class="card">
-    <h2>Automated Anti-Fraud &amp; Policy Anomaly Alerts (Sample)</h2>
+    <h2><span data-en="Automated Anti-Fraud &amp; Policy Anomaly Alerts (Sample)" data-vi="Cảnh báo gian lận &amp; bất thường chính sách tự động (Mẫu)">Cảnh báo gian lận &amp; bất thường chính sách tự động (Mẫu)</span></h2>
     <table>
       <thead>
-        <tr><th>Severity</th><th>Alert Type</th><th>Loan ID</th><th>Branch</th><th>Detail</th></tr>
+        <tr>
+          <th><span data-en="Severity" data-vi="Mức độ">Mức độ</span></th>
+          <th><span data-en="Alert Type" data-vi="Loại cảnh báo">Loại cảnh báo</span></th>
+          <th><span data-en="Loan ID" data-vi="Mã HĐ">Mã HĐ</span></th>
+          <th><span data-en="Branch" data-vi="PGD">PGD</span></th>
+          <th><span data-en="Detail" data-vi="Chi tiết">Chi tiết</span></th>
+        </tr>
       </thead>
-      <tbody><tr><td><span class='badge badge-red'>HIGH</span></td><td><code>CROSS_BRANCH_STACKING</code></td><td><code>LN26004726</code></td><td>MN07</td><td>Borrowed at MN06 (LN26002314) and MN07 within 1 day(s)</td></tr>
-<tr><td><span class='badge badge-red'>HIGH</span></td><td><code>CROSS_BRANCH_STACKING</code></td><td><code>LN26004954</code></td><td>MB06</td><td>Borrowed at HCM05 (LN26004773) and MB06 within 0 day(s)</td></tr>
-<tr><td><span class='badge badge-red'>HIGH</span></td><td><code>CROSS_BRANCH_STACKING</code></td><td><code>LN26004538</code></td><td>MN06</td><td>Borrowed at HCM08 (LN26002207) and MN06 within 2 day(s)</td></tr>
-<tr><td><span class='badge badge-red'>HIGH</span></td><td><code>CROSS_BRANCH_STACKING</code></td><td><code>LN26001279</code></td><td>MB04</td><td>Borrowed at MN05 (LN26004568) and MB04 within 2 day(s)</td></tr>
-<tr><td><span class='badge badge-red'>HIGH</span></td><td><code>CROSS_BRANCH_STACKING</code></td><td><code>LN26000030</code></td><td>MB06</td><td>Borrowed at HCM07 (LN26000029) and MB06 within 1 day(s)</td></tr>
-<tr><td><span class='badge badge-red'>HIGH</span></td><td><code>CROSS_BRANCH_STACKING</code></td><td><code>LN26003827</code></td><td>MB06</td><td>Borrowed at HCM02 (LN26001708) and MB06 within 1 day(s)</td></tr>
-<tr><td><span class='badge badge-red'>HIGH</span></td><td><code>CROSS_BRANCH_STACKING</code></td><td><code>LN26000028</code></td><td>MB05</td><td>Borrowed at HCM06 (LN26000027) and MB05 within 1 day(s)</td></tr>
-<tr><td><span class='badge badge-red'>HIGH</span></td><td><code>CROSS_BRANCH_STACKING</code></td><td><code>LN26000026</code></td><td>MB04</td><td>Borrowed at HCM05 (LN26000025) and MB04 within 1 day(s)</td></tr></tbody>
+      <tbody><tr><td><span class='badge badge-red'><span data-en="HIGH" data-vi="CAO">CAO</span></span></td><td><code><span data-en="CROSS_BRANCH_STACKING" data-vi="Vay chồng chéo liên PGD">Vay chồng chéo liên PGD</span></code></td><td><code>LN26004726</code></td><td>MN07</td><td><span data-en="Borrowed at MN06 (LN26002314) and MN07 within 1 day(s)" data-vi="Vay tại MN06 (LN26002314) và MN07 trong vòng 1 ngày">Vay tại MN06 (LN26002314) và MN07 trong vòng 1 ngày</span></td></tr>
+<tr><td><span class='badge badge-red'><span data-en="HIGH" data-vi="CAO">CAO</span></span></td><td><code><span data-en="CROSS_BRANCH_STACKING" data-vi="Vay chồng chéo liên PGD">Vay chồng chéo liên PGD</span></code></td><td><code>LN26004954</code></td><td>MB06</td><td><span data-en="Borrowed at HCM05 (LN26004773) and MB06 within 0 day(s)" data-vi="Vay tại HCM05 (LN26004773) và MB06 trong vòng 0 ngày">Vay tại HCM05 (LN26004773) và MB06 trong vòng 0 ngày</span></td></tr>
+<tr><td><span class='badge badge-red'><span data-en="HIGH" data-vi="CAO">CAO</span></span></td><td><code><span data-en="CROSS_BRANCH_STACKING" data-vi="Vay chồng chéo liên PGD">Vay chồng chéo liên PGD</span></code></td><td><code>LN26004538</code></td><td>MN06</td><td><span data-en="Borrowed at HCM08 (LN26002207) and MN06 within 2 day(s)" data-vi="Vay tại HCM08 (LN26002207) và MN06 trong vòng 2 ngày">Vay tại HCM08 (LN26002207) và MN06 trong vòng 2 ngày</span></td></tr>
+<tr><td><span class='badge badge-red'><span data-en="HIGH" data-vi="CAO">CAO</span></span></td><td><code><span data-en="CROSS_BRANCH_STACKING" data-vi="Vay chồng chéo liên PGD">Vay chồng chéo liên PGD</span></code></td><td><code>LN26001279</code></td><td>MB04</td><td><span data-en="Borrowed at MN05 (LN26004568) and MB04 within 2 day(s)" data-vi="Vay tại MN05 (LN26004568) và MB04 trong vòng 2 ngày">Vay tại MN05 (LN26004568) và MB04 trong vòng 2 ngày</span></td></tr>
+<tr><td><span class='badge badge-red'><span data-en="HIGH" data-vi="CAO">CAO</span></span></td><td><code><span data-en="CROSS_BRANCH_STACKING" data-vi="Vay chồng chéo liên PGD">Vay chồng chéo liên PGD</span></code></td><td><code>LN26000030</code></td><td>MB06</td><td><span data-en="Borrowed at HCM07 (LN26000029) and MB06 within 1 day(s)" data-vi="Vay tại HCM07 (LN26000029) và MB06 trong vòng 1 ngày">Vay tại HCM07 (LN26000029) và MB06 trong vòng 1 ngày</span></td></tr>
+<tr><td><span class='badge badge-red'><span data-en="HIGH" data-vi="CAO">CAO</span></span></td><td><code><span data-en="CROSS_BRANCH_STACKING" data-vi="Vay chồng chéo liên PGD">Vay chồng chéo liên PGD</span></code></td><td><code>LN26003827</code></td><td>MB06</td><td><span data-en="Borrowed at HCM02 (LN26001708) and MB06 within 1 day(s)" data-vi="Vay tại HCM02 (LN26001708) và MB06 trong vòng 1 ngày">Vay tại HCM02 (LN26001708) và MB06 trong vòng 1 ngày</span></td></tr>
+<tr><td><span class='badge badge-red'><span data-en="HIGH" data-vi="CAO">CAO</span></span></td><td><code><span data-en="CROSS_BRANCH_STACKING" data-vi="Vay chồng chéo liên PGD">Vay chồng chéo liên PGD</span></code></td><td><code>LN26000028</code></td><td>MB05</td><td><span data-en="Borrowed at HCM06 (LN26000027) and MB05 within 1 day(s)" data-vi="Vay tại HCM06 (LN26000027) và MB05 trong vòng 1 ngày">Vay tại HCM06 (LN26000027) và MB05 trong vòng 1 ngày</span></td></tr>
+<tr><td><span class='badge badge-red'><span data-en="HIGH" data-vi="CAO">CAO</span></span></td><td><code><span data-en="CROSS_BRANCH_STACKING" data-vi="Vay chồng chéo liên PGD">Vay chồng chéo liên PGD</span></code></td><td><code>LN26000026</code></td><td>MB04</td><td><span data-en="Borrowed at HCM05 (LN26000025) and MB04 within 1 day(s)" data-vi="Vay tại HCM05 (LN26000025) và MB04 trong vòng 1 ngày">Vay tại HCM05 (LN26000025) và MB04 trong vòng 1 ngày</span></td></tr></tbody>
     </table>
   </section>
 
   <footer>
-    VietLend Medallion Data Warehouse &bull; Bronze &rarr; Silver (SCD Type 2 + Quarantine) &rarr; Gold (Kimball Star Schema) &bull; Generated 2026-12-20T16:36:33Z
+    <span data-en="VietLend Medallion Data Warehouse • Bronze → Silver (SCD Type 2 + Quarantine) → Gold (Kimball Star Schema) • Generated 2026-12-23T14:38:10Z" data-vi="Kho dữ liệu VietLend Medallion • Bronze → Silver (SCD Type 2 + Cách ly lỗi) → Gold (Mô hình Sao Kimball) • Tạo lúc 2026-12-23T14:38:10Z">Kho dữ liệu VietLend Medallion • Bronze → Silver (SCD Type 2 + Cách ly lỗi) → Gold (Mô hình Sao Kimball) • Tạo lúc 2026-12-23T14:38:10Z</span>
   </footer>
 </div>
+<script>
+(function () {
+  const TITLES = {
+    vi: "VietLend — Kho Dữ Liệu Cho Vay Cầm Cố & Phân Tích SQL",
+    en: "VietLend — Collateralized Lending Data Warehouse & SQL Analytics"
+  };
+  function setLang(lang) {
+    const next = lang === "en" ? "en" : "vi";
+    document.documentElement.lang = next;
+    document.title = TITLES[next];
+    document.querySelectorAll("[data-en][data-vi]").forEach(function (el) {
+      const val = el.getAttribute("data-" + next);
+      if (val !== null) el.textContent = val;
+    });
+    document.querySelectorAll("[data-lang-btn]").forEach(function (btn) {
+      btn.classList.toggle("active", btn.getAttribute("data-lang-btn") === next);
+    });
+    try { localStorage.setItem("vietlend_lang", next); } catch (e) {}
+  }
+  window.setLang = setLang;
+  let initial = "vi";
+  try {
+    const param = new URLSearchParams(window.location.search).get("lang");
+    if (param === "en" || param === "vi") {
+      initial = param;
+    } else {
+      const saved = localStorage.getItem("vietlend_lang");
+      if (saved === "en" || saved === "vi") initial = saved;
+    }
+  } catch (e) {}
+  setLang(initial);
+})();
+</script>
 </body>
 </html>

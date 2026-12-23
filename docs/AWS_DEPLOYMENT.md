@@ -1,5 +1,7 @@
 # AWS Production Deployment Guide (`ap-southeast-1` Singapore)
 
+**Language:** **English** | [Tiếng Việt](AWS_DEPLOYMENT.vi.md)
+
 This guide deploys the **VietLend Collateralized Lending Data Warehouse & SQL Platform** onto **Amazon Web Services (AWS)** using **Terraform**, **Docker / Amazon ECR**, **ECS Fargate**, **EventBridge Scheduler**, **S3 Medallion Data Lake**, **Amazon RDS PostgreSQL 16**, **Secrets Manager**, and **CloudFront OAC**.
 
 ---

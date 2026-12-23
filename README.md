@@ -1,5 +1,7 @@
 # VietLend — Collateralized Lending Data Warehouse & SQL Optimization Platform
 
+**Language:** **English** | [Tiếng Việt](README.vi.md)
+
 An end-to-end Fintech Data Engineering and SQL Optimization platform modeled on Vietnam's secured consumer lending domain (vehicle-title loans, nationwide branch network operations, insurance cross-sell, delinquency/DPD roll-rate analytics, debt collection attribution, and anti-fraud monitoring).
 
 Runs locally in ~4 seconds with zero external Python dependencies (Python 3.10+ stdlib + built-in SQLite), while shipping full production blueprints for **PostgreSQL 16**, **Apache Airflow**, **dbt**, **Docker Compose**, **Linux Shell Ops**, and **AWS Terraform IaC** (`ap-southeast-1`).

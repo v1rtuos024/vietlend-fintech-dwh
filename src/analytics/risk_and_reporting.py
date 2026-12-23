@@ -12,6 +12,7 @@ import csv
 import html
 import json
 import math
+import re
 import sqlite3
 from pathlib import Path
 from typing import Any
@@ -332,15 +333,67 @@ def _render_executive_briefing(
     return "\n".join(lines)
 
 
+_BENCH_TITLES_VI = {
+    "CASE_01": "Hàm không dùng được chỉ mục (Non-SARGable) → Khoảng ngày có chỉ mục",
+    "CASE_02": "Truy vấn con tương quan O(N²) → CTE một lượt + Hàm cửa sổ (Window Function)",
+    "CASE_03": "Quét toàn bảng (Full Table Scan) → Chỉ mục bao phủ tổ hợp (Index-Only Scan)",
+    "CASE_04": "Bộ lọc OR liên bảng → Tách nhánh UNION ALL dùng Index Seek",
+    "CASE_05": "Phân trang OFFSET sâu → Phân trang Keyset Seek theo khóa cặp giá trị",
+    "CASE_06": "JOIN 1:N phình dữ liệu + DISTINCT → Bán kết nối EXISTS có chỉ mục",
+}
+
+_ALERT_TYPE_VI = {
+    "CROSS_BRANCH_STACKING": "Vay chồng chéo liên PGD",
+    "APPROVAL_THRESHOLD_SPLITTING": "Chia nhỏ hạn mức phê duyệt",
+    "HIGH_LTV_OUTLIER": "Tỷ lệ LTV vượt ngưỡng",
+}
+
+_DPD_BUCKET_VI = {
+    "B0_CURRENT": "B0 Đúng hạn",
+    "B1_1_30": "B1 (1-30N)",
+    "B2_31_60": "B2 (31-60N)",
+    "B3_61_90": "B3 (61-90N)",
+    "B4_NPL_90P": "B4 Nợ xấu >90N",
+}
+
+
+def _bilingual_text(en: str, vi: str) -> str:
+    return f'<span data-en="{html.escape(en, quote=True)}" data-vi="{html.escape(vi, quote=True)}">{html.escape(vi)}</span>'
+
+
+def _translate_bench_title_vi(case_id: str, title_en: str) -> str:
+    if case_id == "CASE_05":
+        m = re.search(r"OFFSET\s+([\d,]+)", title_en)
+        if m:
+            return f"Phân trang OFFSET sâu (OFFSET {m.group(1)}) → Keyset Seek theo cặp khóa"
+    return _BENCH_TITLES_VI.get(case_id, title_en)
+
+
+def _translate_alert_detail_vi(detail: str) -> str:
+    m = re.match(r"^Borrowed at (\S+) \((\S+)\) and (\S+) within (\d+) day\(s\)$", detail)
+    if m:
+        return f"Vay tại {m.group(1)} ({m.group(2)}) và {m.group(3)} trong vòng {m.group(4)} ngày"
+    m = re.match(r"^Principal ([\d,]+) VND clustered just below 50,000,000 VND manager cap$", detail)
+    if m:
+        return f"Dư nợ gốc {m.group(1)} VND sát ngưỡng phê duyệt 50,000,000 VND của quản lý"
+    m = re.match(r"^LTV ([\d.]+)% vs (\S+) mean ([\d.]+)% \(z=([\d.-]+)\)$", detail)
+    if m:
+        return f"LTV {m.group(1)}% so với TB nhóm {m.group(2)} là {m.group(3)}% (z={m.group(4)})"
+    return detail
+
+
 def _svg_bar_chart(
     items: list[tuple[str, float, str]],
     width: int = 560,
     height: int = 210,
     unit: str = "B",
+    unit_vi: str | None = None,
+    labels_vi: list[str] | None = None,
 ) -> str:
-    """Render a clean, zero-dependency inline SVG bar chart."""
+    """Render a clean, zero-dependency inline SVG bar chart with EN/VI labels."""
     if not items:
         return ""
+    unit_vi = unit if unit_vi is None else unit_vi
     max_val = max(v for _, v, _ in items) or 1.0
     pad_l, pad_r, pad_t, pad_b = 40, 16, 20, 42
     plot_w = width - pad_l - pad_r
@@ -354,19 +407,24 @@ def _svg_bar_chart(
         f'<line x1="{pad_l}" y1="{pad_t + plot_h}" x2="{width - pad_r}" y2="{pad_t + plot_h}" stroke="#334155" stroke-width="1"/>',
     ]
     for i, (label, val, color) in enumerate(items):
+        label_vi = labels_vi[i] if labels_vi and i < len(labels_vi) else label
         bh = int((val / max_val) * plot_h)
         x = int(pad_l + i * step + (step - bar_w) / 2)
         y = pad_t + plot_h - bh
+        val_en = f"{val:.1f}{unit}"
+        val_vi = f"{val:.1f}{unit_vi}"
         svg_parts.append(
             f'<rect x="{x}" y="{y}" width="{bar_w}" height="{bh}" rx="4" fill="{color}"/>'
         )
         svg_parts.append(
             f'<text x="{x + bar_w / 2:.1f}" y="{max(12, y - 5)}" text-anchor="middle" '
-            f'fill="#cbd5e1" font-size="10">{val:.1f}{unit}</text>'
+            f'fill="#cbd5e1" font-size="10" data-en="{html.escape(val_en, quote=True)}" '
+            f'data-vi="{html.escape(val_vi, quote=True)}">{html.escape(val_vi)}</text>'
         )
         svg_parts.append(
             f'<text x="{x + bar_w / 2:.1f}" y="{pad_t + plot_h + 16}" text-anchor="middle" '
-            f'fill="#94a3b8" font-size="9">{html.escape(label)}</text>'
+            f'fill="#94a3b8" font-size="9" data-en="{html.escape(label, quote=True)}" '
+            f'data-vi="{html.escape(label_vi, quote=True)}">{html.escape(label_vi)}</text>'
         )
     svg_parts.append("</svg>")
     return "\n".join(svg_parts)
@@ -386,9 +444,10 @@ def _render_html_dashboard(
     dq_report: dict[str, Any],
     benchmark_report: dict[str, Any],
 ) -> str:
+    generated_at = utc_now_iso()
     disb_chart = _svg_bar_chart(
         [(m["origination_month"][2:], float(m["disb_bn"]), "#38bdf8") for m in monthly_trend],
-        width=600, height=220, unit="B",
+        width=600, height=220, unit="B", unit_vi=" tỷ",
     )
     bucket_colors = {
         "B0_CURRENT": "#22c55e",
@@ -399,50 +458,68 @@ def _render_html_dashboard(
     }
     dpd_chart = _svg_bar_chart(
         [(d["dpd_bucket"].replace("_", " "), float(d["aum_bn"]), bucket_colors.get(d["dpd_bucket"], "#38bdf8")) for d in dpd_dist],
-        width=520, height=220, unit="B",
+        width=520, height=220, unit="B", unit_vi=" tỷ",
+        labels_vi=[_DPD_BUCKET_VI.get(d["dpd_bucket"], d["dpd_bucket"].replace("_", " ")) for d in dpd_dist],
     )
     bench_chart = _svg_bar_chart(
         [(c["case_id"].replace("CASE_", "C"), float(c["speedup_x"]), "#a855f7") for c in benchmark_report["cases"]],
-        width=520, height=220, unit="x",
+        width=520, height=220, unit="x", unit_vi="x",
     )
 
     branch_rows_html = "\n".join(
-        f"<tr><td><code>{html.escape(b['branch_code'])}</code></td><td>{html.escape(b['branch_name'])}</td>"
-        f"<td>{html.escape(b['region'])}</td><td class='num'>{b['total_loans_disbursed']:,}</td>"
-        f"<td class='num'>{b['aum_bn']:,.2f}B</td><td class='num'>{b['par30_rate_pct']:.2f}%</td>"
-        f"<td class='num'>{b['npl_rate_pct']:.2f}%</td><td class='num'>{b['insurance_attach_pct']:.1f}%</td></tr>"
+        "<tr><td><code>{code}</code></td><td>{name}</td>"
+        "<td>{region}</td><td class='num'>{loans:,}</td>"
+        "<td class='num'>{aum}</td>"
+        "<td class='num'>{par30:.2f}%</td>"
+        "<td class='num'>{npl:.2f}%</td><td class='num'>{ins:.1f}%</td></tr>".format(
+            code=html.escape(b["branch_code"]),
+            name=html.escape(b["branch_name"]),
+            region=html.escape(b["region"]),
+            loans=b["total_loans_disbursed"],
+            aum=_bilingual_text(f"{b['aum_bn']:,.2f}B", f"{b['aum_bn']:,.2f} tỷ"),
+            par30=b["par30_rate_pct"],
+            npl=b["npl_rate_pct"],
+            ins=b["insurance_attach_pct"],
+        )
         for b in top_branches
     )
 
     bench_rows_html = "\n".join(
-        f"<tr><td><code>{c['case_id']}</code></td><td>{html.escape(c['title'])}</td>"
+        f"<tr><td><code>{c['case_id']}</code></td>"
+        f"<td>{_bilingual_text(c['title'], _translate_bench_title_vi(c['case_id'], c['title']))}</td>"
         f"<td class='num'>{c['slow_median_ms']:.3f} ms</td><td class='num'>{c['fast_median_ms']:.3f} ms</td>"
         f"<td class='num'><span class='badge badge-purple'>{c['speedup_x']:.2f}x</span></td>"
-        f"<td><span class='badge badge-green'>MATCH</span></td></tr>"
+        f"<td><span class='badge badge-green'>{_bilingual_text('MATCH', 'KHỚP 100%')}</span></td></tr>"
         for c in benchmark_report["cases"]
     )
 
     fraud_rows_html = "\n".join(
-        f"<tr><td><span class='badge {'badge-red' if f['severity']=='HIGH' else 'badge-amber'}'>{f['severity']}</span></td>"
-        f"<td><code>{html.escape(f['alert_type'])}</code></td><td><code>{html.escape(f['loan_id'])}</code></td>"
-        f"<td>{html.escape(f['branch_code'])}</td><td>{html.escape(f['alert_detail'])}</td></tr>"
+        f"<tr><td><span class='badge {'badge-red' if f['severity']=='HIGH' else 'badge-amber'}'>"
+        f"{_bilingual_text(f['severity'], 'CAO' if f['severity']=='HIGH' else 'TRUNG BÌNH')}</span></td>"
+        f"<td><code>{_bilingual_text(f['alert_type'], _ALERT_TYPE_VI.get(f['alert_type'], f['alert_type']))}</code></td>"
+        f"<td><code>{html.escape(f['loan_id'])}</code></td>"
+        f"<td>{html.escape(f['branch_code'])}</td>"
+        f"<td>{_bilingual_text(f['alert_detail'], _translate_alert_detail_vi(f['alert_detail']))}</td></tr>"
         for f in sample_fraud[:8]
     )
 
     roll_rows_html = "\n".join(
-        f"<tr><td><code>{html.escape(r['from_dpd_bucket'])}</code></td><td class='num'>{r['loan_month_observations']:,}</td>"
+        f"<tr><td><code>{_bilingual_text(r['from_dpd_bucket'], _DPD_BUCKET_VI.get(r['from_dpd_bucket'], r['from_dpd_bucket']))}</code></td>"
+        f"<td class='num'>{r['loan_month_observations']:,}</td>"
         f"<td class='num'>{r['to_b0_current_pct']:.1f}%</td><td class='num'>{r['to_b1_1_30_pct']:.1f}%</td>"
         f"<td class='num'>{r['to_b2_31_60_pct']:.1f}%</td><td class='num'>{r['to_b3_61_90_pct']:.1f}%</td>"
         f"<td class='num'>{r['to_b4_npl_pct']:.1f}%</td></tr>"
         for r in roll_rows
     )
 
+    high_crit_loans = risk_summary["band_counts"]["HIGH"] + risk_summary["band_counts"]["CRITICAL"]
+
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>VietLend — Collateralized Lending Data Warehouse &amp; SQL Analytics</title>
+<title>VietLend — Kho Dữ Liệu Cho Vay Cầm Cố &amp; Phân Tích SQL</title>
 <style>
   :root {{
     --bg: #0b1220; --card: #111c31; --border: #1e2d4a;
@@ -462,10 +539,22 @@ def _render_html_dashboard(
   }}
   h1 {{ margin: 0; font-size: 1.65rem; color: #f8fafc; }}
   .subtitle {{ color: var(--muted); font-size: 0.92rem; margin-top: 4px; }}
+  .header-actions {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }}
   .pill {{
     background: rgba(34, 197, 94, 0.14); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.35);
     padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
   }}
+  .lang-toggle {{
+    display: inline-flex; background: var(--card); border: 1px solid var(--border);
+    border-radius: 999px; padding: 3px; gap: 2px;
+  }}
+  .lang-btn {{
+    background: transparent; color: var(--muted); border: none; border-radius: 999px;
+    padding: 4px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }}
+  .lang-btn:hover {{ color: #f8fafc; }}
+  .lang-btn.active {{ background: var(--accent); color: #0b1220; }}
   .kpi-grid {{
     display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 14px; margin-bottom: 22px;
@@ -496,61 +585,96 @@ def _render_html_dashboard(
 <div class="container">
   <header>
     <div>
-      <h1>VietLend Collateralized Lending Data Warehouse &amp; SQL Lab</h1>
-      <div class="subtitle">Collateralized Lending Medallion Data Warehouse &amp; SQL Optimization Platform &bull; Snapshot: {html.escape(latest_month)}</div>
+      <h1>{_bilingual_text("VietLend Collateralized Lending Data Warehouse & SQL Lab", "VietLend — Kho Dữ Liệu Cho Vay Cầm Cố & Phòng Lab SQL")}</h1>
+      <div class="subtitle">{_bilingual_text(
+        f"Collateralized Lending Medallion Data Warehouse & SQL Optimization Platform • Snapshot: {latest_month}",
+        f"Nền tảng Kho Dữ Liệu Medallion & Tối Ưu Truy Vấn SQL cho Cho Vay Cầm Cố • Kỳ chốt: {latest_month}",
+      )}</div>
     </div>
-    <div class="pill">DQ Audit: {dq_report['passed_checks']}/{dq_report['total_checks']} PASS &bull; Avg SQL Speedup: {benchmark_report['avg_speedup_x']:.2f}x</div>
+    <div class="header-actions">
+      <div class="pill">{_bilingual_text(
+        f"DQ Audit: {dq_report['passed_checks']}/{dq_report['total_checks']} PASS • Avg SQL Speedup: {benchmark_report['avg_speedup_x']:.2f}x",
+        f"Kiểm định DQ: {dq_report['passed_checks']}/{dq_report['total_checks']} ĐẠT • Tăng tốc SQL TB: {benchmark_report['avg_speedup_x']:.2f}x",
+      )}</div>
+      <div class="lang-toggle" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang-btn="vi" onclick="setLang('vi')">VI</button>
+        <button type="button" class="lang-btn" data-lang-btn="en" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
   </header>
 
   <section class="kpi-grid">
     <div class="card">
-      <div class="kpi-label">Total Disbursed (12M)</div>
-      <div class="kpi-val">{headline['total_disbursed_vnd']/1e9:,.1f}B VND</div>
-      <div class="kpi-sub">{headline['total_loans']:,} loans &bull; Avg {headline['avg_ticket_vnd']/1e6:,.1f}M VND</div>
+      <div class="kpi-label">{_bilingual_text("Total Disbursed (12M)", "Tổng giải ngân (12 tháng)")}</div>
+      <div class="kpi-val">{_bilingual_text(f"{headline['total_disbursed_vnd']/1e9:,.1f}B VND", f"{headline['total_disbursed_vnd']/1e9:,.1f} tỷ VND")}</div>
+      <div class="kpi-sub">{_bilingual_text(
+        f"{headline['total_loans']:,} loans • Avg {headline['avg_ticket_vnd']/1e6:,.1f}M VND",
+        f"{headline['total_loans']:,} khoản vay • TB {headline['avg_ticket_vnd']/1e6:,.1f} triệu VND",
+      )}</div>
     </div>
     <div class="card">
-      <div class="kpi-label">Active AUM ({html.escape(latest_month)})</div>
-      <div class="kpi-val">{headline['active_aum_vnd']/1e9:,.1f}B VND</div>
-      <div class="kpi-sub">{headline['active_loans']:,} active contracts &bull; LTV {headline['avg_ltv_pct']:.1f}%</div>
+      <div class="kpi-label">{_bilingual_text(f"Active AUM ({latest_month})", f"Dư nợ đang hoạt động ({latest_month})")}</div>
+      <div class="kpi-val">{_bilingual_text(f"{headline['active_aum_vnd']/1e9:,.1f}B VND", f"{headline['active_aum_vnd']/1e9:,.1f} tỷ VND")}</div>
+      <div class="kpi-sub">{_bilingual_text(
+        f"{headline['active_loans']:,} active contracts • LTV {headline['avg_ltv_pct']:.1f}%",
+        f"{headline['active_loans']:,} hợp đồng đang vay • LTV {headline['avg_ltv_pct']:.1f}%",
+      )}</div>
     </div>
     <div class="card">
-      <div class="kpi-label">Gross Revenue</div>
-      <div class="kpi-val">{headline['total_gross_rev_vnd']/1e9:,.1f}B VND</div>
-      <div class="kpi-sub">Insurance attach: {headline['ins_attach_pct']:.1f}%</div>
+      <div class="kpi-label">{_bilingual_text("Gross Revenue", "Doanh thu gộp")}</div>
+      <div class="kpi-val">{_bilingual_text(f"{headline['total_gross_rev_vnd']/1e9:,.1f}B VND", f"{headline['total_gross_rev_vnd']/1e9:,.1f} tỷ VND")}</div>
+      <div class="kpi-sub">{_bilingual_text(
+        f"Insurance attach: {headline['ins_attach_pct']:.1f}%",
+        f"Tỷ lệ đính kèm bảo hiểm: {headline['ins_attach_pct']:.1f}%",
+      )}</div>
     </div>
     <div class="card">
-      <div class="kpi-label">Credit Risk (PAR30 / NPL)</div>
+      <div class="kpi-label">{_bilingual_text("Credit Risk (PAR30 / NPL)", "Rủi ro tín dụng (PAR30 / Nợ xấu NPL)")}</div>
       <div class="kpi-val" style="color:var(--amber);">{headline['par30_pct']:.2f}% / {headline['npl_pct']:.2f}%</div>
-      <div class="kpi-sub">High/Critical AI Risk Loans: {risk_summary['band_counts']['HIGH'] + risk_summary['band_counts']['CRITICAL']:,}</div>
+      <div class="kpi-sub">{_bilingual_text(
+        f"High/Critical AI Risk Loans: {high_crit_loans:,}",
+        f"Khoản vay rủi ro AI Cao/Nghiêm trọng: {high_crit_loans:,}",
+      )}</div>
     </div>
     <div class="card">
-      <div class="kpi-label">Fraud &amp; Policy Alerts</div>
+      <div class="kpi-label">{_bilingual_text("Fraud & Policy Alerts", "Cảnh báo gian lận & chính sách")}</div>
       <div class="kpi-val" style="color:var(--red);">{sum(fraud_counts.values())}</div>
-      <div class="kpi-sub">Stacking, Threshold Split, LTV Outliers</div>
+      <div class="kpi-sub">{_bilingual_text(
+        "Stacking, Threshold Split, LTV Outliers",
+        "Vay chồng chéo, Chia nhỏ hạn mức, LTV vượt ngưỡng",
+      )}</div>
     </div>
   </section>
 
   <section class="grid-2">
     <div class="card">
-      <h2>Monthly Origination Volume (Billion VND)</h2>
+      <h2>{_bilingual_text("Monthly Origination Volume (Billion VND)", "Sản lượng giải ngân theo tháng (Tỷ VND)")}</h2>
       {disb_chart}
     </div>
     <div class="card">
-      <h2>Active AUM by DPD Delinquency Bucket (Billion VND)</h2>
+      <h2>{_bilingual_text("Active AUM by DPD Delinquency Bucket (Billion VND)", "Dư nợ đang hoạt động theo nhóm quá hạn DPD (Tỷ VND)")}</h2>
       {dpd_chart}
     </div>
   </section>
 
   <section class="grid-2">
     <div class="card">
-      <h2>SQL Performance Tuning Speedup (6 Production Patterns)</h2>
+      <h2>{_bilingual_text("SQL Performance Tuning Speedup (6 Production Patterns)", "Mức tăng tốc tối ưu SQL (6 mẫu truy vấn thực tế)")}</h2>
       {bench_chart}
     </div>
     <div class="card">
-      <h2>DPD Bucket Roll-Rate Transition Matrix (%)</h2>
+      <h2>{_bilingual_text("DPD Bucket Roll-Rate Transition Matrix (%)", "Ma trận chuyển nhóm nợ DPD (%)")}</h2>
       <table>
         <thead>
-          <tr><th>From Bucket</th><th class="num">Obs</th><th class="num">To B0</th><th class="num">To B1</th><th class="num">To B2</th><th class="num">To B3</th><th class="num">To NPL</th></tr>
+          <tr>
+            <th>{_bilingual_text("From Bucket", "Từ nhóm nợ")}</th>
+            <th class="num">{_bilingual_text("Obs", "Số quan sát")}</th>
+            <th class="num">{_bilingual_text("To B0", "Sang B0")}</th>
+            <th class="num">{_bilingual_text("To B1", "Sang B1")}</th>
+            <th class="num">{_bilingual_text("To B2", "Sang B2")}</th>
+            <th class="num">{_bilingual_text("To B3", "Sang B3")}</th>
+            <th class="num">{_bilingual_text("To NPL", "Sang Nợ xấu")}</th>
+          </tr>
         </thead>
         <tbody>{roll_rows_html}</tbody>
       </table>
@@ -558,39 +682,97 @@ def _render_html_dashboard(
   </section>
 
   <section class="card" style="margin-bottom:20px;">
-    <h2>SQL Tuning Lab — Measured Latency &amp; Output Equivalence</h2>
+    <h2>{_bilingual_text("SQL Tuning Lab — Measured Latency & Output Equivalence", "Phòng Lab Tối Ưu SQL — Độ trễ đo được & Đối khớp kết quả")}</h2>
     <table>
       <thead>
-        <tr><th>Case</th><th>Optimization Pattern</th><th class="num">Slow</th><th class="num">Fast</th><th class="num">Speedup</th><th>Equivalence</th></tr>
+        <tr>
+          <th>{_bilingual_text("Case", "Bài toán")}</th>
+          <th>{_bilingual_text("Optimization Pattern", "Kỹ thuật tối ưu")}</th>
+          <th class="num">{_bilingual_text("Slow", "Trước tối ưu")}</th>
+          <th class="num">{_bilingual_text("Fast", "Sau tối ưu")}</th>
+          <th class="num">{_bilingual_text("Speedup", "Tăng tốc")}</th>
+          <th>{_bilingual_text("Equivalence", "Đối khớp")}</th>
+        </tr>
       </thead>
       <tbody>{bench_rows_html}</tbody>
     </table>
   </section>
 
   <section class="card" style="margin-bottom:20px;">
-    <h2>Top 10 Branches by Active AUM (Kimball Gold Mart)</h2>
+    <h2>{_bilingual_text("Top 10 Branches by Active AUM (Kimball Gold Mart)", "Top 10 Phòng giao dịch theo Dư nợ đang hoạt động (Kimball Gold Mart)")}</h2>
     <table>
       <thead>
-        <tr><th>Code</th><th>Branch Name</th><th>Region</th><th class="num">Loans</th><th class="num">Active AUM</th><th class="num">PAR30</th><th class="num">NPL</th><th class="num">Ins %</th></tr>
+        <tr>
+          <th>{_bilingual_text("Code", "Mã PGD")}</th>
+          <th>{_bilingual_text("Branch Name", "Tên phòng giao dịch")}</th>
+          <th>{_bilingual_text("Region", "Khu vực")}</th>
+          <th class="num">{_bilingual_text("Loans", "Số HĐ")}</th>
+          <th class="num">{_bilingual_text("Active AUM", "Dư nợ")}</th>
+          <th class="num">PAR30</th>
+          <th class="num">{_bilingual_text("NPL", "Nợ xấu")}</th>
+          <th class="num">{_bilingual_text("Ins %", "Bảo hiểm %")}</th>
+        </tr>
       </thead>
       <tbody>{branch_rows_html}</tbody>
     </table>
   </section>
 
   <section class="card">
-    <h2>Automated Anti-Fraud &amp; Policy Anomaly Alerts (Sample)</h2>
+    <h2>{_bilingual_text("Automated Anti-Fraud & Policy Anomaly Alerts (Sample)", "Cảnh báo gian lận & bất thường chính sách tự động (Mẫu)")}</h2>
     <table>
       <thead>
-        <tr><th>Severity</th><th>Alert Type</th><th>Loan ID</th><th>Branch</th><th>Detail</th></tr>
+        <tr>
+          <th>{_bilingual_text("Severity", "Mức độ")}</th>
+          <th>{_bilingual_text("Alert Type", "Loại cảnh báo")}</th>
+          <th>{_bilingual_text("Loan ID", "Mã HĐ")}</th>
+          <th>{_bilingual_text("Branch", "PGD")}</th>
+          <th>{_bilingual_text("Detail", "Chi tiết")}</th>
+        </tr>
       </thead>
       <tbody>{fraud_rows_html}</tbody>
     </table>
   </section>
 
   <footer>
-    VietLend Medallion Data Warehouse &bull; Bronze &rarr; Silver (SCD Type 2 + Quarantine) &rarr; Gold (Kimball Star Schema) &bull; Generated {utc_now_iso()}
+    {_bilingual_text(
+      f"VietLend Medallion Data Warehouse • Bronze → Silver (SCD Type 2 + Quarantine) → Gold (Kimball Star Schema) • Generated {generated_at}",
+      f"Kho dữ liệu VietLend Medallion • Bronze → Silver (SCD Type 2 + Cách ly lỗi) → Gold (Mô hình Sao Kimball) • Tạo lúc {generated_at}",
+    )}
   </footer>
 </div>
+<script>
+(function () {{
+  const TITLES = {{
+    vi: "VietLend — Kho Dữ Liệu Cho Vay Cầm Cố & Phân Tích SQL",
+    en: "VietLend — Collateralized Lending Data Warehouse & SQL Analytics"
+  }};
+  function setLang(lang) {{
+    const next = lang === "en" ? "en" : "vi";
+    document.documentElement.lang = next;
+    document.title = TITLES[next];
+    document.querySelectorAll("[data-en][data-vi]").forEach(function (el) {{
+      const val = el.getAttribute("data-" + next);
+      if (val !== null) el.textContent = val;
+    }});
+    document.querySelectorAll("[data-lang-btn]").forEach(function (btn) {{
+      btn.classList.toggle("active", btn.getAttribute("data-lang-btn") === next);
+    }});
+    try {{ localStorage.setItem("vietlend_lang", next); }} catch (e) {{}}
+  }}
+  window.setLang = setLang;
+  let initial = "vi";
+  try {{
+    const param = new URLSearchParams(window.location.search).get("lang");
+    if (param === "en" || param === "vi") {{
+      initial = param;
+    }} else {{
+      const saved = localStorage.getItem("vietlend_lang");
+      if (saved === "en" || saved === "vi") initial = saved;
+    }}
+  }} catch (e) {{}}
+  setLang(initial);
+}})();
+</script>
 </body>
 </html>
 """

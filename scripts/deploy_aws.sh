@@ -35,10 +35,11 @@ for bin in aws terraform docker python3; do
 done
 
 echo "[1/6] Verifying AWS caller identity..."
-aws sts get-caller-identity --region "${AWS_REGION}" >/dev/null || {
+ACCOUNT_ID="$(aws sts get-caller-identity --region "${AWS_REGION}" --query Account --output text)" || {
     echo "[ERROR] AWS credentials not configured. Run 'aws configure' or 'aws sso login' first."
     exit 3
 }
+STATE_BUCKET="${TF_STATE_BUCKET:-vietlend-terraform-state-${ACCOUNT_ID}}"
 
 # 2. Run local tests & pipeline verification before touching cloud infrastructure
 echo "[2/6] Running local pipeline & automated tests..."
@@ -46,10 +47,27 @@ cd "${PROJECT_ROOT}"
 python3 run.py all
 python3 -m unittest discover -s tests -v
 
-# 3. Bootstrap ECR repository via Terraform
-echo "[3/6] Initializing Terraform and provisioning ECR..."
+# 3. Bootstrap S3 remote state bucket & ECR repository via Terraform
+echo "[3/6] Ensuring S3 state bucket (${STATE_BUCKET}) and provisioning ECR..."
+if ! aws s3api head-bucket --bucket "${STATE_BUCKET}" 2>/dev/null; then
+    aws s3api create-bucket \
+        --bucket "${STATE_BUCKET}" \
+        --region "${AWS_REGION}" \
+        --create-bucket-configuration "LocationConstraint=${AWS_REGION}"
+    aws s3api put-public-access-block \
+        --bucket "${STATE_BUCKET}" \
+        --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+    aws s3api put-bucket-versioning \
+        --bucket "${STATE_BUCKET}" \
+        --versioning-configuration Status=Enabled
+    aws s3api put-bucket-encryption \
+        --bucket "${STATE_BUCKET}" \
+        --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
+fi
 cd "${TF_DIR}"
-terraform init -input=false
+terraform init -input=false \
+    -backend-config="bucket=${STATE_BUCKET}" \
+    -backend-config="key=${ENVIRONMENT}/terraform.tfstate"
 terraform apply -auto-approve -input=false \
     -target=aws_ecr_repository.etl \
     -var="environment=${ENVIRONMENT}" \

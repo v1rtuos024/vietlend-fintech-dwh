@@ -1,6 +1,6 @@
 # VietLend Executive Portfolio & Data Platform Briefing
 
-> As-of Snapshot: `2026-10` | Generated: `2026-12-20T16:36:33Z`
+> As-of Snapshot: `2026-10` | Generated: `2026-12-23T14:38:10Z`
 
 ## 1. Portfolio Headline KPIs
 
@@ -70,5 +70,5 @@
 ## 7. Data Platform Governance & SQL Optimization Health
 
 - **Data Quality Audit:** `PASS` (12/12 checks passed, 0 VND reconciliation drift)
-- **SQL Tuning Benchmark:** Average **18.32x** latency speedup across 6 production query patterns (100% identical outputs verified)
+- **SQL Tuning Benchmark:** Average **16.27x** latency speedup across 6 production query patterns (100% identical outputs verified)
 - **ML Feature Store Export:** `5,000` loan feature vectors exported to `reports/ml_feature_store.csv`

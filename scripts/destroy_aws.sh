@@ -10,7 +10,13 @@ ENVIRONMENT="${ENVIRONMENT:-dev}"
 AWS_REGION="${AWS_REGION:-ap-southeast-1}"
 ENABLE_RDS="${ENABLE_RDS:-true}"
 
+ACCOUNT_ID="$(aws sts get-caller-identity --region "${AWS_REGION}" --query Account --output text)"
+STATE_BUCKET="${TF_STATE_BUCKET:-vietlend-terraform-state-${ACCOUNT_ID}}"
+
 cd "${TF_DIR}"
+terraform init -input=false \
+    -backend-config="bucket=${STATE_BUCKET}" \
+    -backend-config="key=${ENVIRONMENT}/terraform.tfstate"
 terraform destroy -auto-approve \
     -var="environment=${ENVIRONMENT}" \
     -var="aws_region=${AWS_REGION}" \
